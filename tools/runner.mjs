@@ -173,10 +173,12 @@ function recordInteractions() {
 
 /**
  * How far before the URL change a reported paint may be timestamped and still belong to the
- * frame that applied it. The recorded results split cleanly: 0–1 ms (view transitions) or 275 ms
- * and more (a paint from before the navigation, e.g. a debounced search).
+ * frame that applied it: one 60 Hz frame. A frame's paint is stamped when the frame starts, and
+ * the URL change lands during it. Measured gaps split cleanly: 0–1 ms locally and up to 12 ms on
+ * CI runners (view transitions), or 275 ms and more (a paint from before the navigation, e.g. a
+ * debounced search).
  */
-export const SAME_FRAME_MS = 2;
+export const SAME_FRAME_MS = 16;
 
 /** The last recorded interaction at or before `startTime`: the one Chrome most likely credited. */
 const creditedTo = (interactions, startTime) =>

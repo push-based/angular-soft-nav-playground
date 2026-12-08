@@ -10,7 +10,7 @@
 //    often the finding itself, e.g. a URL that changed on an earlier click.)
 //
 // A step that is wrong only because its paint is stamped within a frame before the URL change
-// (SAME_FRAME_MS, view transitions) counts as detected on both sides: it goes either way from run
+// (SAME_FRAME_MS, one frame; view transitions) counts as detected on both sides: it goes either way from run
 // to run.
 //
 // A changed result fails the suite. If the change is real (a new Chrome, a fixed scenario), rerun
