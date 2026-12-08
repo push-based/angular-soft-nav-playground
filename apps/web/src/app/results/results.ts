@@ -44,13 +44,43 @@ export function tally(build = CURRENT_BUILD): Record<Verdict, number> {
   return counts;
 }
 
-/** Label and icon per verdict. Status is never shown by color alone. */
-export const VERDICTS: Record<Verdict, { label: string; icon: string; hint: string }> = {
-  pass: { label: 'Detected', icon: '✓', hint: 'Every step reported as expected' },
-  missed: { label: 'Missed', icon: '✕', hint: 'Chrome reported nothing' },
-  wrong: { label: 'Wrong', icon: '!', hint: 'Reported, but the wrong URL or interaction, or only partly' },
-  offscreen: { label: 'Off-screen', icon: '↓', hint: 'Content rendered below the fold' },
-  stuck: { label: 'Broken', icon: '⨯', hint: 'The app never navigated in this build' },
+/**
+ * Label, icon, a short hint and a plain sentence per verdict. Status is never shown by color
+ * alone.
+ */
+export const VERDICTS: Record<Verdict, { label: string; icon: string; hint: string; meaning: string }> = {
+  pass: {
+    label: 'Detected',
+    icon: '✓',
+    hint: 'Chrome reported every step, credited to the right click',
+    meaning: 'Chrome reported a soft navigation for every step, with the right URL, credited to that step’s click or key.',
+  },
+  missed: {
+    label: 'Missed',
+    icon: '✕',
+    hint: 'the page changed, but Chrome reported nothing',
+    meaning:
+      'The page changed, but Chrome reported no soft navigation: it didn’t link the URL change and the new content to the click. Monitoring that relies on soft navigations won’t see these.',
+  },
+  wrong: {
+    label: 'Wrong',
+    icon: '!',
+    hint: 'Chrome reported, but not right on every step',
+    meaning:
+      'Chrome reported something, but not what it should on every step: a wrong or extra URL, credit to an earlier click, or the paint counted before the URL changed.',
+  },
+  offscreen: {
+    label: 'Off-screen',
+    icon: '↓',
+    hint: 'the page rendered below the fold, where Chrome ignores paints',
+    meaning: 'The new content rendered below the fold, where Chrome ignores paints. A layout problem in the scenario, not a result.',
+  },
+  stuck: {
+    label: 'Broken',
+    icon: '⨯',
+    hint: 'the page never changed in this build',
+    meaning: 'The app never showed the page the step asked for in this build. A bug in the scenario, not a result.',
+  },
 };
 
 /**

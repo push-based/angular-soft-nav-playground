@@ -26,6 +26,12 @@ import { scenario } from './scenarios';
           </span>
         }
       </div>
+      @if (current(); as r) {
+        <!-- One line: the scenario's pages must stay above the fold. The full meaning is under How it works. -->
+        <p class="verdict-note">
+          <strong>{{ r.ok }} of {{ r.total }} steps as expected:</strong> {{ verdicts[r.verdict].hint }}.
+        </p>
+      }
     </header>
 
     <!--
@@ -36,6 +42,10 @@ import { scenario } from './scenarios';
       <summary>How it works, and where the pattern comes from</summary>
       <div class="about-body">
         <p>{{ info().description }}</p>
+        @if (current(); as r) {
+          <p class="label">What “{{ verdicts[r.verdict].label }}” means</p>
+          <p>{{ verdicts[r.verdict].meaning }}</p>
+        }
         @if (info().links?.length) {
           <p class="label">Same pattern in the wild</p>
           <ul class="links">
@@ -94,6 +104,16 @@ import { scenario } from './scenarios';
       align-items: center;
       gap: var(--space-2);
       margin-bottom: var(--space-2);
+    }
+    .verdict-note {
+      margin: var(--space-1) 0 0;
+      font-size: 0.875rem;
+      line-height: 1.25rem;
+      color: var(--color-neutral-600);
+    }
+    .verdict-note strong {
+      color: var(--color-neutral-800);
+      font-weight: 600;
     }
     .title-row {
       display: flex;
