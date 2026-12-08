@@ -1,21 +1,18 @@
-/** Every scenario built so far, in the order they're meant to be run. */
-export interface Scenario {
-  /** Short label, e.g. `0` or `4a`. */
-  id: string;
-  /** URL segment under /scenarios. */
-  path: string;
-  title: string;
-  /** What happens between the click and the navigation. */
-  description: string;
-  /** What to do on the page. Defaults to clicking between the pages. */
-  instructions?: string;
-  /** Docs and source that use the same pattern, so it's clear the pattern is a real one. */
-  links?: { label: string; url: string }[];
-}
+import { scenarios as angular } from './lib-angular/scenarios';
+import { scenarios as apollo } from './lib-apollo/scenarios';
+import { scenarios as ngrx } from './lib-ngrx/scenarios';
+import { scenarios as ngxs } from './lib-ngxs/scenarios';
+import { scenarios as rxAngular } from './lib-rx-angular/scenarios';
+import { scenarios as tanstackQuery } from './lib-tanstack-query/scenarios';
+import type { Scenario } from './scenario';
 
-export const SCENARIOS: Scenario[] = [
+export type { Scenario } from './scenario';
+
+/** The first scenarios: the router's own paths, RxJS timing, and the first library cases. */
+const CORE: Scenario[] = [
   {
     id: '0',
+    library: 'Angular Router',
     path: 'router-link',
     title: 'Plain routerLink',
     description:
@@ -23,6 +20,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: '1',
+    library: 'Angular Router',
     path: 'lazy-route',
     title: 'routerLink to lazy routes',
     description:
@@ -30,12 +28,14 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: '2',
+    library: 'Angular Router',
     path: 'navigate-call',
     title: 'router.navigate() in a click handler',
     description: 'Buttons, not links. The (click) handler calls router.navigate() directly.',
   },
   {
     id: '3',
+    library: 'Angular Router',
     path: 'http-then-navigate',
     title: 'Click → HTTP → navigate',
     description:
@@ -43,6 +43,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: '4a',
+    library: 'Angular Router',
     path: 'guard',
     title: 'Async guard with HTTP',
     description:
@@ -50,6 +51,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: '4b',
+    library: 'Angular Router',
     path: 'resolver',
     title: 'Resolver with HTTP',
     description:
@@ -57,6 +59,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: '5a',
+    library: 'RxJS',
     path: 'polling-click',
     title: 'Polling started by the click',
     description:
@@ -64,9 +67,11 @@ export const SCENARIOS: Scenario[] = [
     links: [
       { label: 'RxJS docs: timer(0, period)', url: 'https://rxjs.dev/api/index/function/timer' },
     ],
+    test: { kind: 'pages', timeoutMs: 6000 },
   },
   {
     id: '5b',
+    library: 'RxJS',
     path: 'polling-background',
     title: 'Polling that was already running',
     description:
@@ -75,9 +80,11 @@ export const SCENARIOS: Scenario[] = [
       { label: 'TanStack Query Angular: polling with refetchInterval', url: 'https://tanstack.com/query/latest/docs/framework/angular/guides/polling' },
       { label: 'Apollo Angular: pollInterval', url: 'https://the-guild.dev/graphql/apollo-angular/docs/data/queries' },
     ],
+    test: { kind: 'pages', timeoutMs: 6000 },
   },
   {
     id: '5c',
+    library: 'NgRx',
     path: 'polling-click-ngrx',
     title: 'NgRx: an effect polls after the click',
     description:
@@ -85,9 +92,11 @@ export const SCENARIOS: Scenario[] = [
     links: [
       { label: 'Tim Deschryver: Polling with a NgRx Effect', url: 'https://timdeschryver.dev/blog/polling-with-a-ngrx-effect' },
     ],
+    test: { kind: 'pages', timeoutMs: 6000 },
   },
   {
     id: '5d',
+    library: 'NgRx',
     path: 'polling-background-ngrx',
     title: 'NgRx: a poll started on ROOT_EFFECTS_INIT',
     description:
@@ -96,9 +105,11 @@ export const SCENARIOS: Scenario[] = [
       { label: 'NgRx docs: effects lifecycle, ROOT_EFFECTS_INIT (source)', url: 'https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/effects/lifecycle.md' },
       { label: 'NgRx docs: SignalStore rxMethod fed by interval (source)', url: 'https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/signals/rxjs-integration.md' },
     ],
+    test: { kind: 'pages', timeoutMs: 6000 },
   },
   {
     id: '6a',
+    library: 'RxJS',
     path: 'search-debounced',
     title: 'Search synced to the URL, debounced',
     description:
@@ -112,9 +123,11 @@ export const SCENARIOS: Scenario[] = [
       { label: 'RxJS source: AsyncAction runs on setInterval and reuses it', url: 'https://github.com/ReactiveX/rxjs/blob/7.x/src/internal/scheduler/AsyncAction.ts' },
       { label: 'RxJS source: debounceTime', url: 'https://github.com/ReactiveX/rxjs/blob/7.x/src/internal/operators/debounceTime.ts' },
     ],
+    test: { kind: 'search', perKey: false },
   },
   {
     id: '6b',
+    library: 'RxJS',
     path: 'search-every-key',
     title: 'Search synced to the URL, every keystroke',
     description: 'The control for 6a: the same search box, navigating on every keystroke without debounceTime.',
@@ -122,9 +135,11 @@ export const SCENARIOS: Scenario[] = [
     links: [
       { label: 'Angular docs: router.navigate([], { queryParams })', url: 'https://angular.dev/guide/routing/read-route-state' },
     ],
+    test: { kind: 'search', perKey: true },
   },
   {
     id: '7a',
+    library: 'RxJS',
     path: 'render-raf',
     title: 'Page renders on animationFrameScheduler',
     description:
@@ -136,6 +151,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: '7b',
+    library: 'RxAngular',
     path: 'render-rx-let',
     title: 'RxAngular: page renders with rxLet',
     description:
@@ -148,6 +164,7 @@ export const SCENARIOS: Scenario[] = [
   },
   {
     id: '7c',
+    library: 'RxAngular',
     path: 'render-rx-let-busy',
     title: 'RxAngular: rxLet with a busy scheduler',
     description:
@@ -158,6 +175,17 @@ export const SCENARIOS: Scenario[] = [
       { label: 'RxAngular source: the MessageChannel scheduler', url: 'https://github.com/rx-angular/rx-angular/blob/main/libs/cdk/internals/scheduler/src/lib/scheduler.ts' },
     ],
   },
+];
+
+/** Every scenario, in the order they're meant to be run. */
+export const SCENARIOS: Scenario[] = [
+  ...CORE,
+  ...angular,
+  ...ngrx,
+  ...ngxs,
+  ...rxAngular,
+  ...tanstackQuery,
+  ...apollo,
 ];
 
 export function scenario(path: string): Scenario {

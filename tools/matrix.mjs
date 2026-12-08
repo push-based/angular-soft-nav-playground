@@ -3,7 +3,8 @@
 // interaction from that step.
 //
 //   npm run matrix                # builds, then runs everything
-//   node tools/matrix.mjs polling # runs the scenarios whose path contains "polling"
+//   node tools/matrix.mjs polling # runs the scenarios whose path or library contains "polling",
+//                                 # or whose id is "polling" (e.g. `node tools/matrix.mjs N3`)
 //
 // Env: PORT (default 4317), CHROME_CHANNEL (default "chrome"), HEADED=1 to watch it.
 import { spawn } from 'node:child_process';
@@ -47,29 +48,24 @@ const searchSteps = (scenario, perKey) => {
 const pageReady = (page) =>
   page.waitForFunction(() => document.querySelector('[data-testid="page-title"]'));
 
-const SCENARIOS = [
-  ...['router-link', 'lazy-route', 'navigate-call', 'http-then-navigate', 'guard', 'resolver'].map(
-    (s) => ({ id: s, start: `/scenarios/${s}/a`, ready: pageReady, steps: pageClicks(s) }),
-  ),
-  ...['polling-click', 'polling-background', 'polling-click-ngrx', 'polling-background-ngrx'].map(
-    (s) => ({ id: s, start: `/scenarios/${s}/a`, ready: pageReady, steps: pageClicks(s, 6000) }),
-  ),
-  ...[
-    ['search-debounced', false],
-    ['search-every-key', true],
-  ].map(([s, perKey]) => ({
-    id: s,
-    start: `/scenarios/${s}`,
-    ready: (page) => page.waitForSelector('[data-testid="search"]'),
-    steps: searchSteps(s, perKey),
-  })),
-  ...['render-raf', 'render-rx-let', 'render-rx-let-busy'].map((s) => ({
-    id: s,
-    start: `/scenarios/${s}/a`,
+/** Turns a scenario from /api/scenarios into the steps the matrix runs. */
+function toRun(scenario) {
+  const test = scenario.test ?? { kind: 'pages' };
+  if (test.kind === 'search') {
+    return {
+      id: `${scenario.id} ${scenario.path}`,
+      start: `/scenarios/${scenario.path}`,
+      ready: (page) => page.waitForSelector('[data-testid="search"]'),
+      steps: searchSteps(scenario.path, test.perKey),
+    };
+  }
+  return {
+    id: `${scenario.id} ${scenario.path}`,
+    start: `/scenarios/${scenario.path}/a`,
     ready: pageReady,
-    steps: pageClicks(s),
-  })),
-].filter((s) => s.id.includes(filter));
+    steps: pageClicks(scenario.path, test.timeoutMs),
+  };
+}
 
 /**
  * Records every trusted click and keystroke, so entries can be matched to interactions, and when
@@ -169,12 +165,15 @@ const ICON = { detected: '✅', missed: '❌', wrong: '⚠️ ' };
 let exitCode = 0;
 try {
   await waitForServer();
+  const scenarios = (await (await fetch(`${BASE}/api/scenarios`)).json())
+    .filter((s) => s.path.includes(filter) || s.id === filter || s.library.toLowerCase().includes(filter.toLowerCase()))
+    .map(toRun);
   const browser = await chromium.launch({
     channel: process.env.CHROME_CHANNEL ?? 'chrome',
     headless: !process.env.HEADED,
   });
   console.log(`Chrome ${browser.version()} · ${BASE}\n`);
-  for (const scenario of SCENARIOS) {
+  for (const scenario of scenarios) {
     const context = await browser.newContext();
     await context.addInitScript(recordInteractions);
     const page = await context.newPage();

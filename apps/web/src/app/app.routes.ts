@@ -1,4 +1,10 @@
 import type { Route, Routes } from '@angular/router';
+import { routes as angularRoutes } from './scenarios/lib-angular/routes';
+import { routes as apolloRoutes } from './scenarios/lib-apollo/routes';
+import { routes as ngrxRoutes } from './scenarios/lib-ngrx/routes';
+import { routes as ngxsRoutes } from './scenarios/lib-ngxs/routes';
+import { routes as rxAngularRoutes } from './scenarios/lib-rx-angular/routes';
+import { routes as tanstackQueryRoutes } from './scenarios/lib-tanstack-query/routes';
 import { GuardScenario } from './scenarios/guard/guard-scenario';
 import { slowGuard } from './scenarios/guard/slow-guard';
 import { HttpThenNavigateScenario } from './scenarios/http-then-navigate/http-then-navigate-scenario';
@@ -10,36 +16,17 @@ import { PollingNgrxScenario } from './scenarios/polling-ngrx/polling-ngrx-scena
 import { ResolverScenario } from './scenarios/resolver/resolver-scenario';
 import { slowResolver } from './scenarios/resolver/slow-resolver';
 import { RouterLinkScenario } from './scenarios/router-link/router-link-scenario';
-import { ScenarioPage } from './scenarios/scenario-page';
+import { pages, shared } from './scenarios/scenario-routes';
 import { RafPage } from './scenarios/scheduled/raf-page';
 import { RxLetPage } from './scenarios/scheduled/rx-let-page';
 import { ScheduledScenario } from './scenarios/scheduled/scheduled-scenario';
 import { SearchScenario } from './scenarios/search/search-scenario';
-
-const PAGES = ['a', 'b', 'c'];
-
-/**
- * The pages a scenario navigates between, eager unless a scenario says otherwise, so only the
- * thing a scenario tests differs from the baseline.
- */
-const pages = (extra: (page: string) => Partial<Route> = () => ({})): Routes => [
-  { path: '', redirectTo: PAGES[0], pathMatch: 'full' },
-  ...PAGES.map((page) => ({ path: page, component: ScenarioPage, data: { page }, ...extra(page) })),
-];
 
 const lazyPages: Record<string, Route['loadComponent']> = {
   a: () => import('./scenarios/lazy-route/lazy-page-a'),
   b: () => import('./scenarios/lazy-route/lazy-page-b'),
   c: () => import('./scenarios/lazy-route/lazy-page-c'),
 };
-
-/** A scenario whose component reads its own path (and options) from route data. */
-const shared = (scenario: string, component: Route['component'], children: Routes, data = {}): Route => ({
-  path: `scenarios/${scenario}`,
-  component,
-  data: { scenario, ...data },
-  children,
-});
 
 export const routes: Routes = [
   { path: '', loadComponent: () => import('./home').then((m) => m.Home) },
@@ -70,4 +57,10 @@ export const routes: Routes = [
   shared('render-raf', ScheduledScenario, pages(() => ({ component: RafPage }))),
   shared('render-rx-let', ScheduledScenario, pages(() => ({ component: RxLetPage }))),
   shared('render-rx-let-busy', ScheduledScenario, pages(() => ({ component: RxLetPage })), { busy: true }),
+  ...angularRoutes,
+  ...apolloRoutes,
+  ...ngrxRoutes,
+  ...ngxsRoutes,
+  ...rxAngularRoutes,
+  ...tanstackQueryRoutes,
 ];

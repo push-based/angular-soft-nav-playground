@@ -6,6 +6,14 @@ import {
 } from '@angular/ssr/node';
 import express from 'express';
 import { join } from 'node:path';
+import { SCENARIOS } from './app/scenarios/scenarios';
+import { registerApi as angularApi } from './app/scenarios/lib-angular/api';
+import { registerApi as apolloApi } from './app/scenarios/lib-apollo/api';
+import { registerApi as ngrxApi } from './app/scenarios/lib-ngrx/api';
+import { registerApi as ngxsApi } from './app/scenarios/lib-ngxs/api';
+import { registerApi as rxAngularApi } from './app/scenarios/lib-rx-angular/api';
+import { registerApi as tanstackQueryApi } from './app/scenarios/lib-tanstack-query/api';
+
 
 const browserDistFolder = join(import.meta.dirname, '../client');
 
@@ -29,6 +37,19 @@ app.get('/api/status', (req, res) => {
   const readyAt = Number(req.query['readyAt'] ?? 0);
   res.json({ done: Date.now() >= readyAt });
 });
+
+/** Every scenario, for tools/matrix.mjs. */
+app.get('/api/scenarios', (_req, res) => {
+  res.json(SCENARIOS);
+});
+
+// Endpoints of the library scenarios (scenarios/lib-*/api.ts).
+angularApi(app);
+apolloApi(app);
+ngrxApi(app);
+ngxsApi(app);
+rxAngularApi(app);
+tanstackQueryApi(app);
 
 /**
  * Serve static files from the browser build.
