@@ -124,8 +124,18 @@ You need Node 26 or later, and Google Chrome installed for the matrix. Soft navi
 | `VARIANT=zone npm run build` | Builds a variant into `apps/web/dist-zone/`: `zone`, `eager-url`, `view-transitions` or `platform-navigation` |
 | `VARIANT=zone node tools/matrix.mjs > results/zone.txt` | Runs the matrix on that build and saves the log |
 | `node tools/results.mjs` | Turns the logs in `results/` into RESULTS.md |
+| `npm run e2e` | Runs every scenario on the build (`VARIANT=zone npm run e2e` for a variant) and fails if a result differs from `results/summary.json`, or if a step that should navigate doesn't meet the soft-navigation heuristic |
 
 `node tools/matrix.mjs polling` runs only the scenarios whose path contains `polling`; `HEADED=1` shows the browser. On any page of the app, the panel at the bottom right lists the soft navigations Chrome has reported.
+
+### E2E
+
+`npm run e2e` (`e2e/soft-navigation.e2e.mjs`) runs the same steps as the matrix and checks each one two ways:
+
+1. **The heuristic's conditions held**, measured in the page without asking Chrome: the step's click or keystroke reached the page, the URL changed in the same document to the expected URL, and new content appeared on screen after that URL change. Chrome has to report a navigation like that, so a miss is Chrome's, not a broken scenario's.
+2. **Chrome's verdict is the documented one**: detected, missed, wrong, stuck or off screen, step by step, as in `results/summary.json` (the data behind RESULTS.md and this README).
+
+`.github/workflows/check.yml` runs it on every pull request and push to `main`, for each of the five builds in four shards. Each step also has to render what it asked for (the page card or the search query); a page that doesn't is 💥 broken, in the Chrome stable the runner ships. When a result changes for a real reason (a new Chrome, a fixed scenario), rerun the matrix for that build and commit the new logs and the regenerated RESULTS.md and summary. The matrix log also flags a step that misses the heuristic with `↳ heuristic not met`. `E2E_FILTER=polling` and `E2E_SHARD=2/4` narrow a local run.
 
 Each scenario page links, under “About this scenario”, the docs and source its pattern comes from, to show these are the patterns the libraries teach. `node tools/matrix.mjs NgRx` runs one library, `node tools/matrix.mjs N3` one scenario.
 
@@ -139,7 +149,9 @@ Each scenario page links, under “About this scenario”, the docs and source i
 | `results/`, `RESULTS.md`          | Matrix logs per build, and the table generated from them                                      |
 | `apps/web/src/app/soft-nav`       | The `soft-navigation` observer and the panel that shows its entries                          |
 | `apps/web/src/server.ts`          | The Express server: `/api/slow`, `/api/status`, `/api/scenarios`, and each library's `api.ts`  |
-| `tools/matrix.mjs`                | The Playwright runner behind `npm run matrix`                                                 |
+| `tools/runner.mjs`                | Drives a scenario in Chrome and judges each step: Chrome's verdict and the heuristic's conditions |
+| `tools/matrix.mjs`                | Prints the matrix log behind `npm run matrix`                                                 |
+| `e2e/`                            | The e2e suite behind `npm run e2e`: checks every step against `results/summary.json`          |
 | `tools/results.mjs`               | Generates RESULTS.md from `results/*.txt`                                                     |
 | `libs/design-system`              | The PushBased design system: tokens, `.pb-*` component classes and the logo                   |
 
