@@ -20,7 +20,9 @@ Every pattern in C runs with plain RxJS; each library runs only with the pattern
 
 A result is **detected** (a `soft-navigation` entry with the right URL), **missed** (no entry), or **wrong** (wrong URL, duplicate, or the wrong interaction).
 
-Open decisions: the final library list, the event coalescing mode, a Playwright harness vs manual testing with the live overlay, whether native Observable is a matrix row or its own section, and whether the SSR modes run under zone.js too.
+Built so far: scenarios 0–7c, listed in `apps/web/src/app/scenarios/scenarios.ts`, with results in README.md. `npm run matrix` (`tools/matrix.mjs`) runs them all in installed Chrome; add every new scenario there too, and update the README's results table from its output. Soft navigations are on by default in current Chrome: don't add `--enable-features=SoftNavigationHeuristics` anywhere.
+
+Open decisions: the final library list, the event coalescing mode, whether native Observable is a matrix row or its own section, and whether the SSR modes run under zone.js too.
 
 ## Stack
 

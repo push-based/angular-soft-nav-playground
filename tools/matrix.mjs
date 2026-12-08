@@ -1,0 +1,212 @@
+// Runs every scenario in installed Chrome against the production build and prints, per step,
+// whether Chrome reported the soft navigations it should, for the right URLs, credited to an
+// interaction from that step.
+//
+//   npm run matrix                # builds, then runs everything
+//   node tools/matrix.mjs polling # runs the scenarios whose path contains "polling"
+//
+// Env: PORT (default 4317), CHROME_CHANNEL (default "chrome"), HEADED=1 to watch it.
+import { spawn } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { chromium } from 'playwright-core';
+
+const PORT = process.env.PORT ?? '4317';
+const BASE = `http://localhost:${PORT}`;
+const filter = process.argv[2] ?? '';
+
+/** Clicks b → c → a → b, each expected to produce one soft navigation to that page. */
+const pageClicks = (scenario, timeout = 3000) =>
+  ['b', 'c', 'a', 'b'].map((p) => ({
+    label: `click ${p}`,
+    act: (page) => page.click(`[data-testid="nav-${p}"]`),
+    expect: [`/scenarios/${scenario}/${p}`],
+    timeout,
+  }));
+
+/** Types into the search box; `perKey` says whether every keystroke should navigate. */
+const searchSteps = (scenario, perKey) => {
+  const url = (q) => `/scenarios/${scenario}?q=${q}`;
+  const box = '[data-testid="search"]';
+  return [
+    {
+      label: 'type "swi"',
+      act: (page) => page.locator(box).pressSequentially('swi', { delay: 80 }),
+      expect: perKey ? ['s', 'sw', 'swi'].map(url) : [url('swi')],
+    },
+    {
+      label: 'select all, type "ti"',
+      act: async (page) => {
+        await page.locator(box).press('ControlOrMeta+a');
+        await page.locator(box).pressSequentially('ti', { delay: 80 });
+      },
+      expect: perKey ? ['t', 'ti'].map(url) : [url('ti')],
+    },
+  ];
+};
+
+const pageReady = (page) =>
+  page.waitForFunction(() => document.querySelector('[data-testid="page-title"]'));
+
+const SCENARIOS = [
+  ...['router-link', 'lazy-route', 'navigate-call', 'http-then-navigate', 'guard', 'resolver'].map(
+    (s) => ({ id: s, start: `/scenarios/${s}/a`, ready: pageReady, steps: pageClicks(s) }),
+  ),
+  ...['polling-click', 'polling-background', 'polling-click-ngrx', 'polling-background-ngrx'].map(
+    (s) => ({ id: s, start: `/scenarios/${s}/a`, ready: pageReady, steps: pageClicks(s, 6000) }),
+  ),
+  ...[
+    ['search-debounced', false],
+    ['search-every-key', true],
+  ].map(([s, perKey]) => ({
+    id: s,
+    start: `/scenarios/${s}`,
+    ready: (page) => page.waitForSelector('[data-testid="search"]'),
+    steps: searchSteps(s, perKey),
+  })),
+  ...['render-raf', 'render-rx-let', 'render-rx-let-busy'].map((s) => ({
+    id: s,
+    start: `/scenarios/${s}/a`,
+    ready: pageReady,
+    steps: pageClicks(s),
+  })),
+].filter((s) => s.id.includes(filter));
+
+/**
+ * Records every trusted click and keystroke, so entries can be matched to interactions, and when
+ * the URL changes, so a paint Chrome reports from before the URL change can be spotted.
+ */
+function recordInteractions() {
+  window.__interactions = [];
+  window.__urlChanges = [];
+  navigation.addEventListener('currententrychange', () => {
+    window.__urlChanges.push({ url: location.pathname + location.search, t: performance.now() });
+  });
+  for (const type of ['pointerdown', 'keydown']) {
+    addEventListener(
+      type,
+      (e) => {
+        if (!e.isTrusted) return;
+        const target = e.target instanceof Element ? e.target.closest('[data-testid]') : null;
+        window.__interactions.push({
+          type,
+          t: e.timeStamp,
+          what: type === 'keydown' ? `key "${e.key}"` : `click ${target?.dataset.testid ?? '?'}`,
+        });
+      },
+      { capture: true },
+    );
+  }
+}
+
+/** The last recorded interaction at or before `startTime`: the one Chrome most likely credited. */
+const creditedTo = (interactions, startTime) =>
+  interactions.filter((i) => i.t <= startTime + 1).at(-1);
+
+async function runStep(page, step) {
+  const stepStart = await page.evaluate(() => performance.now());
+  const before = await page.evaluate(() => window.__softNavLog.entries.length);
+  await step.act(page);
+  const last = step.expect.at(-1);
+  await page
+    .waitForFunction((u) => location.pathname + location.search === u, last, {
+      timeout: step.timeout ?? 3000,
+    })
+    .catch(() => {});
+  // Chrome reports a soft navigation after it paints; give it time to.
+  await page.waitForTimeout(800);
+  const { entries, interactions, urlChanges, url } = await page.evaluate((n) => ({
+    entries: window.__softNavLog.entries.slice(n),
+    interactions: window.__interactions,
+    urlChanges: window.__urlChanges,
+    url: location.pathname + location.search,
+  }), before);
+
+  const reported = entries.map((e) => {
+    const u = new URL(e.name);
+    const entryUrl = u.pathname + u.search;
+    const credit = creditedTo(interactions, e.startTime);
+    const urlChange = urlChanges.filter((c) => c.url === entryUrl && c.t >= stepStart).at(-1);
+    const paint = e.raw.paintTime ?? e.startTime + (e.raw.duration ?? 0);
+    return {
+      url: entryUrl,
+      credit: credit?.what ?? 'nothing',
+      inStep: credit !== undefined && credit.t >= stepStart,
+      ms: Math.round(paint - e.startTime),
+      urlMs: urlChange ? Math.round(urlChange.t - e.startTime) : undefined,
+      // The paint Chrome reports must come after the URL change it belongs to.
+      paintBeforeUrl: urlChange !== undefined && paint < urlChange.t,
+    };
+  });
+  const urlsMatch =
+    reported.length === step.expect.length && reported.every((r, i) => r.url === step.expect[i]);
+  const verdict =
+    reported.length === 0
+      ? 'missed'
+      : urlsMatch && reported.every((r) => r.inStep && !r.paintBeforeUrl)
+        ? 'detected'
+        : 'wrong';
+  return { label: step.label, verdict, reported, navigatedTo: url, expected: step.expect };
+}
+
+async function waitForServer() {
+  for (let i = 0; i < 60; i++) {
+    try {
+      if ((await fetch(BASE)).ok) return;
+    } catch {}
+    await new Promise((r) => setTimeout(r, 250));
+  }
+  throw new Error(`Server didn't start on ${BASE}`);
+}
+
+const root = fileURLToPath(new URL('..', import.meta.url));
+const server = spawn(process.execPath, ['apps/web/dist/server/server.js'], {
+  cwd: root,
+  env: { ...process.env, PORT },
+  stdio: 'ignore',
+});
+
+const ICON = { detected: '✅', missed: '❌', wrong: '⚠️ ' };
+let exitCode = 0;
+try {
+  await waitForServer();
+  const browser = await chromium.launch({
+    channel: process.env.CHROME_CHANNEL ?? 'chrome',
+    headless: !process.env.HEADED,
+  });
+  console.log(`Chrome ${browser.version()} · ${BASE}\n`);
+  for (const scenario of SCENARIOS) {
+    const context = await browser.newContext();
+    await context.addInitScript(recordInteractions);
+    const page = await context.newPage();
+    await page.goto(BASE + scenario.start);
+    await page.waitForFunction(() => window.__softNavLog !== undefined);
+    await scenario.ready(page);
+    await page.waitForTimeout(300);
+
+    const results = [];
+    for (const step of scenario.steps) results.push(await runStep(page, step));
+    await context.close();
+
+    const ok = results.filter((r) => r.verdict === 'detected').length;
+    console.log(`${scenario.id}  ${ok}/${results.length}`);
+    for (const r of results) {
+      const detail = r.reported.length
+        ? r.reported
+            .map(
+              (e) =>
+                `${e.url} ← ${e.credit}${e.inStep ? '' : ' (earlier step)'}, URL +${e.urlMs ?? '?'} ms, paint +${e.ms} ms` +
+                (e.paintBeforeUrl ? ' (paint before URL change)' : ''),
+            )
+            .join(' | ')
+        : `nothing reported (navigated to ${r.navigatedTo}, expected ${r.expected.join(', ')})`;
+      console.log(`  ${ICON[r.verdict]} ${r.label.padEnd(22)} ${detail}`);
+    }
+  }
+  await browser.close();
+} catch (error) {
+  console.error(error);
+  exitCode = 1;
+} finally {
+  server.kill();
+}
+process.exit(exitCode);

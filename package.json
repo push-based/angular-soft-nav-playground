@@ -6,7 +6,8 @@
     "dev": "vite dev apps/web",
     "build": "vite build apps/web",
     "start": "node apps/web/dist/server/server.js",
-    "test": "vitest run"
+    "test": "vitest run",
+    "matrix": "npm run build && node tools/matrix.mjs"
   },
   "dependencies": {
     "@angular/common": "22.3.2",
@@ -16,6 +17,11 @@
     "@angular/platform-server": "22.3.2",
     "@angular/router": "22.3.2",
     "@angular/ssr": "22.3.0",
+    "@ngrx/effects": "22.0.1",
+    "@ngrx/operators": "22.0.1",
+    "@ngrx/store": "22.0.1",
+    "@rx-angular/cdk": "22.0.0",
+    "@rx-angular/template": "22.0.0",
     "express": "5.3.0",
     "rxjs": "7.8.2",
     "tslib": "2.8.1"
@@ -26,11 +32,13 @@
     "@push-based/vite-plugin-ngp": "0.4.6",
     "@types/express": "5.0.6",
     "@types/node": "26.6.5",
+    "playwright-core": "1.65.2",
     "typescript": "6.0.3",
     "vite": "8.3.4",
     "vitest": "5.0.4"
   },
   "allowScripts": {
-    "esbuild": false
+    "esbuild": false,
+    "fsevents": false
   }
 }

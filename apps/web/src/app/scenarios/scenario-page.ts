@@ -1,37 +1,19 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { ActivatedRoute } from '@angular/router';
+import { PageCard } from './page-card';
 
-/**
- * A page a scenario navigates to. Its content differs per page, so every navigation changes the
- * DOM and paints, which Chrome needs before it reports a soft navigation.
- */
+/** A page a scenario navigates to, rendered straight away by the router. */
 @Component({
   selector: 'app-scenario-page',
-  template: `
-    <article class="pb-card page">
-      <h2 class="text-title" data-testid="page-title">Page {{ name().toUpperCase() }}</h2>
-      <p class="pb-card-body">
-        Rendered by the router for <code>{{ name() }}</code>. If Chrome attributed this navigation to
-        the click, the panel shows an entry ending in <code>/{{ name() }}</code>.
-      </p>
-      @if (resolved(); as r) {
-        <p class="pb-card-body">Resolved from <code>/api/slow</code> at {{ r.servedAt }}.</p>
-      }
-    </article>
-  `,
-  styles: `
-    .page {
-      max-width: 36rem;
-    }
-    h2 {
-      margin: 0;
-      color: var(--color-text-heading);
-    }
-  `,
+  imports: [PageCard],
+  template: `<app-page-card [page]="name()" [note]="note()" />`,
 })
 export class ScenarioPage {
   private readonly data = toSignal(inject(ActivatedRoute).data, { requireSync: true });
-  protected readonly name = () => this.data()['page'] as string;
-  protected readonly resolved = () => this.data()['resolved'] as { servedAt: string } | undefined;
+  protected readonly name = computed(() => this.data()['page'] as string);
+  protected readonly note = computed(() => {
+    const resolved = this.data()['resolved'] as { servedAt: string } | undefined;
+    return resolved && `Resolved from /api/slow at ${resolved.servedAt}.`;
+  });
 }

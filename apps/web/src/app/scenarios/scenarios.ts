@@ -7,6 +7,10 @@ export interface Scenario {
   title: string;
   /** What happens between the click and the navigation. */
   description: string;
+  /** What to do on the page. Defaults to clicking between the pages. */
+  instructions?: string;
+  /** Docs and source that use the same pattern, so it's clear the pattern is a real one. */
+  links?: { label: string; url: string }[];
 }
 
 export const SCENARIOS: Scenario[] = [
@@ -50,6 +54,109 @@ export const SCENARIOS: Scenario[] = [
     title: 'Resolver with HTTP',
     description:
       'routerLink to pages with a resolver that requests /api/slow (300 ms). The page renders with the resolved data, after the URL changes.',
+  },
+  {
+    id: '5a',
+    path: 'polling-click',
+    title: 'Polling started by the click',
+    description:
+      'The click starts timer(0, 500) → GET /api/status → first(done) → router.navigate(). The job takes 1.5 s, so the navigation runs from a later tick of an interval the click created.',
+    links: [
+      { label: 'RxJS docs: timer(0, period)', url: 'https://rxjs.dev/api/index/function/timer' },
+    ],
+  },
+  {
+    id: '5b',
+    path: 'polling-background',
+    title: 'Polling that was already running',
+    description:
+      'An app-wide interval(1000) poll, started at bootstrap like a notifications or order-status service. The click only records what it waits for; a later tick of the poll checks /api/status and navigates.',
+    links: [
+      { label: 'TanStack Query Angular: polling with refetchInterval', url: 'https://tanstack.com/query/latest/docs/framework/angular/guides/polling' },
+      { label: 'Apollo Angular: pollInterval', url: 'https://the-guild.dev/graphql/apollo-angular/docs/data/queries' },
+    ],
+  },
+  {
+    id: '5c',
+    path: 'polling-click-ngrx',
+    title: 'NgRx: an effect polls after the click',
+    description:
+      'The click dispatches Pay. An effect polls with timer(0, 500) + switchMap + first(done) and dispatches Confirmed; another effect navigates.',
+    links: [
+      { label: 'Tim Deschryver: Polling with a NgRx Effect', url: 'https://timdeschryver.dev/blog/polling-with-a-ngrx-effect' },
+    ],
+  },
+  {
+    id: '5d',
+    path: 'polling-background-ngrx',
+    title: 'NgRx: a poll started on ROOT_EFFECTS_INIT',
+    description:
+      'The click dispatches Requested, which the reducer stores. A root effect that started polling on ROOT_EFFECTS_INIT reads it with concatLatestFrom, checks /api/status and dispatches Confirmed; another effect navigates.',
+    links: [
+      { label: 'NgRx docs: effects lifecycle, ROOT_EFFECTS_INIT (source)', url: 'https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/effects/lifecycle.md' },
+      { label: 'NgRx docs: SignalStore rxMethod fed by interval (source)', url: 'https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/signals/rxjs-integration.md' },
+    ],
+  },
+  {
+    id: '6a',
+    path: 'search-debounced',
+    title: 'Search synced to the URL, debounced',
+    description:
+      'Keystrokes go through debounceTime(300) and distinctUntilChanged(), then router.navigate([], { queryParams: { q } }). The results render from the URL. RxJS runs the debounce timer on setInterval and reuses it, so the emission descends from the first keystroke of a burst.',
+    instructions: 'Type a few letters quickly. A soft navigation should follow when you stop typing.',
+    links: [
+      { label: 'Angular Tour of Heroes: debounced hero search (v17, archived)', url: 'https://v17.angular.io/tutorial/tour-of-heroes/toh-pt6' },
+      { label: 'NgRx docs: SignalStore rxMethod with debounceTime(300) (source)', url: 'https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/signals/signal-store/index.md' },
+      { label: 'NgRx docs: testing a debounced search effect (source)', url: 'https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/effects/testing.md' },
+      { label: 'Angular docs: router.navigate([], { queryParams })', url: 'https://angular.dev/guide/routing/read-route-state' },
+      { label: 'RxJS source: AsyncAction runs on setInterval and reuses it', url: 'https://github.com/ReactiveX/rxjs/blob/7.x/src/internal/scheduler/AsyncAction.ts' },
+      { label: 'RxJS source: debounceTime', url: 'https://github.com/ReactiveX/rxjs/blob/7.x/src/internal/operators/debounceTime.ts' },
+    ],
+  },
+  {
+    id: '6b',
+    path: 'search-every-key',
+    title: 'Search synced to the URL, every keystroke',
+    description: 'The control for 6a: the same search box, navigating on every keystroke without debounceTime.',
+    instructions: 'Type a few letters. Each keystroke should add a soft navigation.',
+    links: [
+      { label: 'Angular docs: router.navigate([], { queryParams })', url: 'https://angular.dev/guide/routing/read-route-state' },
+    ],
+  },
+  {
+    id: '7a',
+    path: 'render-raf',
+    title: 'Page renders on animationFrameScheduler',
+    description:
+      'routerLink navigation, but the page content arrives through observeOn(animationFrameScheduler): the router inserts an empty element and the text renders in a later animation frame.',
+    links: [
+      { label: 'RxJS docs: observeOn(animationFrameScheduler)', url: 'https://rxjs.dev/api/operators/observeOn' },
+      { label: 'RxJS docs: animationFrameScheduler', url: 'https://rxjs.dev/api/index/const/animationFrameScheduler' },
+    ],
+  },
+  {
+    id: '7b',
+    path: 'render-rx-let',
+    title: 'RxAngular: page renders with rxLet',
+    description:
+      "routerLink navigation, but the page content renders through rxLet with RxAngular's default normal strategy, from its concurrent scheduler's MessageChannel task queue.",
+    links: [
+      { label: 'RxAngular docs: rxLet', url: 'https://www.rx-angular.io/docs/packages/template/reference/rx-let' },
+      { label: 'RxAngular docs: concurrent strategies', url: 'https://www.rx-angular.io/docs/packages/cdk/reference/concurrent-strategies' },
+      { label: 'RxAngular source: the MessageChannel scheduler', url: 'https://github.com/rx-angular/rx-angular/blob/main/libs/cdk/internals/scheduler/src/lib/scheduler.ts' },
+    ],
+  },
+  {
+    id: '7c',
+    path: 'render-rx-let-busy',
+    title: 'RxAngular: rxLet with a busy scheduler',
+    description:
+      "As 7b, with a live ticker that re-renders through rxLet every 50 ms, like a dashboard with live data. RxAngular's scheduler is already working when the click happens, so the page may render in a task the click didn't start.",
+    links: [
+      { label: 'RxAngular docs: rxLet', url: 'https://www.rx-angular.io/docs/packages/template/reference/rx-let' },
+      { label: 'RxAngular docs: concurrent strategies', url: 'https://www.rx-angular.io/docs/packages/cdk/reference/concurrent-strategies' },
+      { label: 'RxAngular source: the MessageChannel scheduler', url: 'https://github.com/rx-angular/rx-angular/blob/main/libs/cdk/internals/scheduler/src/lib/scheduler.ts' },
+    ],
   },
 ];
 

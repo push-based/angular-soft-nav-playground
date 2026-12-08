@@ -14,8 +14,19 @@ import { scenario } from './scenarios';
     <h1 class="text-section-title">{{ info().title }}</h1>
     <p class="text-body muted">{{ info().description }}</p>
     <p class="text-body-sm muted">
-      Click between the pages. Each click should add one entry to the soft navigations panel.
+      {{
+        info().instructions ??
+          'Click between the pages. Each click should add one entry to the soft navigations panel.'
+      }}
     </p>
+    @if (info().links?.length) {
+      <p class="text-body-sm muted">Same pattern in the wild:</p>
+      <ul class="links text-body-sm">
+        @for (link of info().links; track link.url) {
+          <li><a [href]="link.url" target="_blank" rel="noopener">{{ link.label }}</a></li>
+        }
+      </ul>
+    }
 
     <nav class="pb-row tabs">
       <ng-content />
@@ -35,6 +46,13 @@ import { scenario } from './scenarios';
     .muted {
       max-width: 44rem;
       color: var(--color-text-muted);
+    }
+    .links {
+      margin: 0;
+      padding-left: var(--space-5);
+    }
+    .links a {
+      color: var(--color-brand-hover);
     }
     .tabs {
       padding: var(--space-4) 0;

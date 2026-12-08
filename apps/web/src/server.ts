@@ -22,6 +22,15 @@ app.get('/api/slow', (req, res) => {
 });
 
 /**
+ * A job status for the polling scenarios: `done` turns true once the clock passes `?readyAt=`
+ * (milliseconds since the epoch). Stateless, so the client decides how long the job takes.
+ */
+app.get('/api/status', (req, res) => {
+  const readyAt = Number(req.query['readyAt'] ?? 0);
+  res.json({ done: Date.now() >= readyAt });
+});
+
+/**
  * Serve static files from the browser build.
  */
 app.use(
