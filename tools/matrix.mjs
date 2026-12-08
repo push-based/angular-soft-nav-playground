@@ -159,11 +159,23 @@ function recordInteractions() {
 const creditedTo = (interactions, startTime) =>
   interactions.filter((i) => i.t <= startTime + 1).at(-1);
 
+/** The text of what the page shows: its page card's title, or a search's results line. */
+const pageText = (page) =>
+  page.evaluate(
+    () =>
+      [...document.querySelectorAll('[data-testid="page-title"], [data-testid="result-count"]')]
+        .map((el) => el.textContent.trim())
+        .join(' | ') || null,
+  );
+
 async function runStep(page, step) {
   const stepStart = await page.evaluate(() => performance.now());
   const before = await page.evaluate(() => window.__softNavLog.entries.length);
-  await step.act(page);
   const last = step.expect.at(-1);
+  // A step that shouldn't navigate (opening a dialog, typing before Enter) must leave the page
+  // as it was. Not as the URL says: with urlUpdateStrategy 'eager' the URL changes first.
+  const unchanged = last === undefined && !step.shows ? await pageText(page) : undefined;
+  await step.act(page);
   if (last === undefined) {
     // A control: nothing to wait for but time.
     await page.waitForTimeout(step.timeout ?? 3000);
@@ -210,18 +222,10 @@ async function runStep(page, step) {
       paintBeforeUrl: urlChange !== undefined && paint < urlChange.t,
     };
   });
-  // Steps that shouldn't navigate must leave the page showing what the URL says.
-  const want = step.shows ?? shownFor(last ?? url);
-  const shown = want
-    ? await page.evaluate(
-        ({ testid, text }) =>
-          [...document.querySelectorAll(`[data-testid="${testid}"]`)].map((el) => el.textContent.trim()).find((t) => t.includes(text)) ??
-          document.querySelector(`[data-testid="${testid}"]`)?.textContent.trim() ??
-          null,
-        want,
-      )
-    : null;
-  const rendered = !want || (shown?.includes(want.text) ?? false);
+  const shown = await pageText(page);
+  const target = step.shows ?? (last === undefined ? null : shownFor(last));
+  const want = target ? target.text : unchanged !== undefined ? unchanged : null;
+  const rendered = want === null || (target ? (shown?.includes(want) ?? false) : shown === want);
   const urlsMatch =
     reported.length === step.expect.length && reported.every((r, i) => r.url === step.expect[i]);
   const verdict = offscreen
@@ -318,7 +322,7 @@ try {
         console.log(`  ${ICON.offscreen} ${r.label.padEnd(22)} page rendered below the fold; fix the scenario's layout`);
         continue;
       }
-      const note = r.verdict === 'broken' ? `; but the page shows ${JSON.stringify(r.shown)}, expected ${JSON.stringify(r.want.text)}` : '';
+      const note = r.verdict === 'broken' ? `; but the page shows ${JSON.stringify(r.shown)}, expected ${JSON.stringify(r.want)}` : '';
       console.log(`  ${ICON[r.verdict]} ${r.label.padEnd(22)} ${detail}${note}`);
     }
   }
