@@ -20,15 +20,22 @@ Every pattern in C runs with plain RxJS; each library runs only with the pattern
 
 A result is **detected** (a `soft-navigation` entry with the right URL), **missed** (no entry), or **wrong** (wrong URL, duplicate, or the wrong interaction).
 
-Built so far: scenarios 0–7c plus the library sweep (A*, N*, X*, R*, T*, G*), registered in `apps/web/src/app/scenarios/scenarios.ts`, with results in README.md. Library scenarios live in `scenarios/lib-<library>/` (`scenarios.ts`, `routes.ts`, `providers.ts`, `api.ts`), each reproducing a pattern from that library's docs and linking it. Keep scenario content near the top of the page: Chrome ignores paints below the fold, and the matrix flags off-screen pages. `npm run matrix` (`tools/matrix.mjs`) reads `/api/scenarios` and runs them all in installed Chrome; a scenario's `test` field says how. Update the README's results from its output. Soft navigations are on by default in current Chrome: don't add `--enable-features=SoftNavigationHeuristics` anywhere.
+Built so far, all registered in `apps/web/src/app/scenarios/scenarios.ts`:
+- scenarios 0–7c
+- the library sweep (A*, N*, X*, R*, T*, G*)
+- `lib-router` (RT* router approaches, F* forms)
+- `lib-timing` (P* async primitives, O* RxJS operators)
+- `lib-native-observable` (NO*, the whole WICG Observable API)
 
-Open decisions: the final library list, the event coalescing mode, whether native Observable is a matrix row or its own section, and whether the SSR modes run under zone.js too.
+App-wide settings are build variants, chosen at build time in `apps/web/src/variant.ts`: `zone`, `eager-url`, `view-transitions` and `platform-navigation`. `VARIANT=zone npm run build` builds `apps/web/dist-zone`, and `VARIANT=zone node tools/matrix.mjs` runs it. Logs of full runs go in `results/<build>.txt`; `node tools/results.mjs` turns them into RESULTS.md. The README summarises the findings. Library scenarios live in `scenarios/lib-<library>/` (`scenarios.ts`, `routes.ts`, `providers.ts`, `api.ts`), each reproducing a pattern from that library's docs and linking it. Keep scenario content near the top of the page: Chrome ignores paints below the fold, and the matrix flags off-screen pages. `npm run matrix` (`tools/matrix.mjs`) reads `/api/scenarios` and runs them all in installed Chrome; a scenario's `test` field says how. Update the README's results from its output. Soft navigations are on by default in current Chrome: don't add `--enable-features=SoftNavigationHeuristics` anywhere.
+
+Open decisions: the final library list, and whether the SSR modes run under zone.js too. Not covered yet: clicks before hydration (event replay), incremental hydration.
 
 ## Stack
 
 - Angular 22.3, built by [vite-plugin-ngp](https://push-based.github.io/vite-plugin-ngp/) (Vite compiles Angular one module at a time). The plugin runs on Angular 22.3 only, so don't bump Angular past what it supports.
 - Scaffolded with `npm create @push-based/ngp -- --template app-ssr --monorepo`: one `package.json`, the app in `apps/web`, libraries in `libs/`. `npx ngp-generate library <name>` adds a library.
-- `npm run dev`, `npm run build`, `npm test`.
+- `npm run dev`, `npm run build`, `npm test`. zone.js is only loaded in the `zone` variant (ngp's `polyfills`, which also rewrites async/await).
 
 ## UI
 

@@ -1,0 +1,3026 @@
+[
+  {
+    "id": "0",
+    "library": "Angular Router",
+    "path": "router-link",
+    "title": "Plain routerLink",
+    "description": "The baseline. A routerLink click on eager routes: the router changes the URL and renders the next page from the click itself."
+  },
+  {
+    "id": "1",
+    "library": "Angular Router",
+    "path": "lazy-route",
+    "title": "routerLink to lazy routes",
+    "description": "Each page is a loadComponent route with its own chunk, so a dynamic import() runs between the click and the render. The first visit to a page fetches its chunk; later visits reuse it."
+  },
+  {
+    "id": "2",
+    "library": "Angular Router",
+    "path": "navigate-call",
+    "title": "router.navigate() in a click handler",
+    "description": "Buttons, not links. The (click) handler calls router.navigate() directly."
+  },
+  {
+    "id": "3",
+    "library": "Angular Router",
+    "path": "http-then-navigate",
+    "title": "Click → HTTP → navigate",
+    "description": "Like saving a form, then redirecting. The click requests /api/slow (300 ms) with HttpClient, and the subscribe callback calls router.navigate()."
+  },
+  {
+    "id": "4a",
+    "library": "Angular Router",
+    "path": "guard",
+    "title": "Async guard with HTTP",
+    "description": "routerLink to pages behind a canActivate guard that requests /api/slow (300 ms). With the default urlUpdateStrategy, the URL changes only after the guard passes."
+  },
+  {
+    "id": "4b",
+    "library": "Angular Router",
+    "path": "resolver",
+    "title": "Resolver with HTTP",
+    "description": "routerLink to pages with a resolver that requests /api/slow (300 ms). The page renders with the resolved data, after the URL changes."
+  },
+  {
+    "id": "5a",
+    "library": "RxJS",
+    "path": "polling-click",
+    "title": "Polling started by the click",
+    "description": "The click starts timer(0, 500) → GET /api/status → first(done) → router.navigate(). The job takes 1.5 s, so the navigation runs from a later tick of an interval the click created.",
+    "links": [
+      {
+        "label": "RxJS docs: timer(0, period)",
+        "url": "https://rxjs.dev/api/index/function/timer"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "timeoutMs": 6000
+    }
+  },
+  {
+    "id": "5b",
+    "library": "RxJS",
+    "path": "polling-background",
+    "title": "Polling that was already running",
+    "description": "An app-wide interval(1000) poll, started at bootstrap like a notifications or order-status service. The click only records what it waits for; a later tick of the poll checks /api/status and navigates.",
+    "links": [
+      {
+        "label": "TanStack Query Angular: polling with refetchInterval",
+        "url": "https://tanstack.com/query/latest/docs/framework/angular/guides/polling"
+      },
+      {
+        "label": "Apollo Angular: pollInterval",
+        "url": "https://the-guild.dev/graphql/apollo-angular/docs/data/queries"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "timeoutMs": 6000
+    }
+  },
+  {
+    "id": "5c",
+    "library": "NgRx",
+    "path": "polling-click-ngrx",
+    "title": "NgRx: an effect polls after the click",
+    "description": "The click dispatches Pay. An effect polls with timer(0, 500) + switchMap + first(done) and dispatches Confirmed; another effect navigates.",
+    "links": [
+      {
+        "label": "Tim Deschryver: Polling with a NgRx Effect",
+        "url": "https://timdeschryver.dev/blog/polling-with-a-ngrx-effect"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "timeoutMs": 6000
+    }
+  },
+  {
+    "id": "5d",
+    "library": "NgRx",
+    "path": "polling-background-ngrx",
+    "title": "NgRx: a poll started on ROOT_EFFECTS_INIT",
+    "description": "The click dispatches Requested, which the reducer stores. A root effect that started polling on ROOT_EFFECTS_INIT reads it with concatLatestFrom, checks /api/status and dispatches Confirmed; another effect navigates.",
+    "links": [
+      {
+        "label": "NgRx docs: effects lifecycle, ROOT_EFFECTS_INIT (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/effects/lifecycle.md"
+      },
+      {
+        "label": "NgRx docs: SignalStore rxMethod fed by interval (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/signals/rxjs-integration.md"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "timeoutMs": 6000
+    }
+  },
+  {
+    "id": "6a",
+    "library": "RxJS",
+    "path": "search-debounced",
+    "title": "Search synced to the URL, debounced",
+    "description": "Keystrokes go through debounceTime(300) and distinctUntilChanged(), then router.navigate([], { queryParams: { q } }). The results render from the URL. RxJS runs the debounce timer on setInterval and reuses it, so the emission descends from the first keystroke of a burst.",
+    "instructions": "Type a few letters quickly. A soft navigation should follow when you stop typing.",
+    "links": [
+      {
+        "label": "Angular Tour of Heroes: debounced hero search (v17, archived)",
+        "url": "https://v17.angular.io/tutorial/tour-of-heroes/toh-pt6"
+      },
+      {
+        "label": "NgRx docs: SignalStore rxMethod with debounceTime(300) (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/signals/signal-store/index.md"
+      },
+      {
+        "label": "NgRx docs: testing a debounced search effect (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/effects/testing.md"
+      },
+      {
+        "label": "Angular docs: router.navigate([], { queryParams })",
+        "url": "https://angular.dev/guide/routing/read-route-state"
+      },
+      {
+        "label": "RxJS source: AsyncAction runs on setInterval and reuses it",
+        "url": "https://github.com/ReactiveX/rxjs/blob/7.x/src/internal/scheduler/AsyncAction.ts"
+      },
+      {
+        "label": "RxJS source: debounceTime",
+        "url": "https://github.com/ReactiveX/rxjs/blob/7.x/src/internal/operators/debounceTime.ts"
+      }
+    ],
+    "test": {
+      "kind": "search",
+      "perKey": false
+    }
+  },
+  {
+    "id": "6b",
+    "library": "RxJS",
+    "path": "search-every-key",
+    "title": "Search synced to the URL, every keystroke",
+    "description": "The control for 6a: the same search box, navigating on every keystroke without debounceTime.",
+    "instructions": "Type a few letters. Each keystroke should add a soft navigation.",
+    "links": [
+      {
+        "label": "Angular docs: router.navigate([], { queryParams })",
+        "url": "https://angular.dev/guide/routing/read-route-state"
+      }
+    ],
+    "test": {
+      "kind": "search",
+      "perKey": true
+    }
+  },
+  {
+    "id": "7a",
+    "library": "RxJS",
+    "path": "render-raf",
+    "title": "Page renders on animationFrameScheduler",
+    "description": "routerLink navigation, but the page content arrives through observeOn(animationFrameScheduler): the router inserts an empty element and the text renders in a later animation frame.",
+    "links": [
+      {
+        "label": "RxJS docs: observeOn(animationFrameScheduler)",
+        "url": "https://rxjs.dev/api/operators/observeOn"
+      },
+      {
+        "label": "RxJS docs: animationFrameScheduler",
+        "url": "https://rxjs.dev/api/index/const/animationFrameScheduler"
+      }
+    ]
+  },
+  {
+    "id": "7b",
+    "library": "RxAngular",
+    "path": "render-rx-let",
+    "title": "RxAngular: page renders with rxLet",
+    "description": "routerLink navigation, but the page content renders through rxLet with RxAngular's default normal strategy, from its concurrent scheduler's MessageChannel task queue.",
+    "links": [
+      {
+        "label": "RxAngular docs: rxLet",
+        "url": "https://www.rx-angular.io/docs/packages/template/reference/rx-let"
+      },
+      {
+        "label": "RxAngular docs: concurrent strategies",
+        "url": "https://www.rx-angular.io/docs/packages/cdk/reference/concurrent-strategies"
+      },
+      {
+        "label": "RxAngular source: the MessageChannel scheduler",
+        "url": "https://github.com/rx-angular/rx-angular/blob/main/libs/cdk/internals/scheduler/src/lib/scheduler.ts"
+      }
+    ]
+  },
+  {
+    "id": "7c",
+    "library": "RxAngular",
+    "path": "render-rx-let-busy",
+    "title": "RxAngular: rxLet with a busy scheduler",
+    "description": "As 7b, with a live ticker that re-renders through rxLet every 50 ms, like a dashboard with live data. RxAngular's scheduler is already working when the click happens, so the page may render in a task the click didn't start.",
+    "links": [
+      {
+        "label": "RxAngular docs: rxLet",
+        "url": "https://www.rx-angular.io/docs/packages/template/reference/rx-let"
+      },
+      {
+        "label": "RxAngular docs: concurrent strategies",
+        "url": "https://www.rx-angular.io/docs/packages/cdk/reference/concurrent-strategies"
+      },
+      {
+        "label": "RxAngular source: the MessageChannel scheduler",
+        "url": "https://github.com/rx-angular/rx-angular/blob/main/libs/cdk/internals/scheduler/src/lib/scheduler.ts"
+      }
+    ]
+  },
+  {
+    "id": "RT1",
+    "library": "Angular Router",
+    "path": "router-navigate-by-url",
+    "title": "router.navigateByUrl() in a (click) handler",
+    "description": "Like scenario 2, but the handler calls router.navigateByUrl() with an absolute URL string instead of navigate() with commands. The call runs synchronously in the click task.",
+    "links": [
+      {
+        "label": "Angular docs: router.navigateByUrl()",
+        "url": "https://angular.dev/guide/routing/navigate-to-routes#routernavigatebyurl"
+      },
+      {
+        "label": "Angular API: Router.navigateByUrl",
+        "url": "https://angular.dev/api/router/Router#navigateByUrl"
+      }
+    ]
+  },
+  {
+    "id": "RT2",
+    "library": "Angular Router",
+    "path": "router-link-button",
+    "title": "routerLink on a <button>",
+    "description": "routerLink on a <button> rather than an <a>: no href, so the browser has no link to follow, and RouterLink's own click listener calls navigateByUrl() synchronously in the click task.",
+    "links": [
+      {
+        "label": "Angular API: RouterLink, applied to any element",
+        "url": "https://angular.dev/api/router/RouterLink#description"
+      }
+    ]
+  },
+  {
+    "id": "RT3",
+    "library": "Angular Router",
+    "path": "router-link-keyboard",
+    "title": "Keyboard: focus a routerLink and press Enter",
+    "description": "Plain routerLink anchors, activated from the keyboard. Enter on a focused <a href> makes the browser fire a click on it in the keydown's task, and RouterLink navigates from that click. The trusted interaction is the keydown.",
+    "instructions": "Tab to a page link and press Enter. Each Enter should add one entry.",
+    "links": [
+      {
+        "label": "Angular docs: how to use RouterLink",
+        "url": "https://angular.dev/guide/routing/navigate-to-routes#how-to-use-routerlink"
+      }
+    ],
+    "test": {
+      "kind": "steps",
+      "start": "/a",
+      "steps": [
+        {
+          "press": "Enter",
+          "into": "nav-b",
+          "expect": [
+            "/b"
+          ]
+        },
+        {
+          "press": "Enter",
+          "into": "nav-c",
+          "expect": [
+            "/c"
+          ]
+        },
+        {
+          "press": "Enter",
+          "into": "nav-a",
+          "expect": [
+            "/a"
+          ]
+        },
+        {
+          "press": "Enter",
+          "into": "nav-b",
+          "expect": [
+            "/b"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "RT4a",
+    "library": "Angular Router",
+    "path": "router-query-tabs",
+    "title": "Tabs synced to ?tab= with routerLink [queryParams]",
+    "description": "Each tab is a routerLink to the current route with [queryParams]=\"{ tab }\". The router navigates from the click; only the query changes, so no component is created: the content re-renders from queryParamMap.",
+    "links": [
+      {
+        "label": "Angular API: RouterLink, query params and fragments",
+        "url": "https://angular.dev/api/router/RouterLink#setting-and-handling-query-params-and-fragments"
+      },
+      {
+        "label": "Angular API: ActivatedRoute.queryParamMap",
+        "url": "https://angular.dev/api/router/ActivatedRoute#queryParamMap"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "url": "?tab={page}"
+    }
+  },
+  {
+    "id": "RT4b",
+    "library": "Angular Router",
+    "path": "router-query-tabs-merge",
+    "title": "Tabs with queryParamsHandling: 'merge'",
+    "description": "As RT4a, with queryParamsHandling=\"merge\", so another query param (?view=list) survives the tab change. The router navigates from the click.",
+    "links": [
+      {
+        "label": "Angular API: RouterLink, query params and fragments",
+        "url": "https://angular.dev/api/router/RouterLink#setting-and-handling-query-params-and-fragments"
+      },
+      {
+        "label": "Angular docs: queryParamsHandling: 'merge'",
+        "url": "https://angular.dev/guide/routing/read-route-state#query-parameters"
+      },
+      {
+        "label": "Angular API: QueryParamsHandling",
+        "url": "https://angular.dev/api/router/QueryParamsHandling"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "url": "?tab={page}&view=list"
+    }
+  },
+  {
+    "id": "RT5",
+    "library": "Angular Router",
+    "path": "router-fragment",
+    "title": "routerLink with a fragment (hash-only URL change)",
+    "description": "Each link is a routerLink to the current route with fragment=\"<page>\". The router navigates from the click and pushes a URL that differs only in its hash; the content re-renders from ActivatedRoute.fragment. Anchor scrolling is off (the router's default).",
+    "links": [
+      {
+        "label": "Angular API: RouterLink, query params and fragments",
+        "url": "https://angular.dev/api/router/RouterLink#setting-and-handling-query-params-and-fragments"
+      },
+      {
+        "label": "Angular API: ActivatedRoute.fragment",
+        "url": "https://angular.dev/api/router/ActivatedRoute#fragment"
+      },
+      {
+        "label": "Angular docs: toSignal(route.fragment)",
+        "url": "https://angular.dev/guide/routing/testing#query-parameters-and-fragments"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "url": "#{page}"
+    }
+  },
+  {
+    "id": "RT6a",
+    "library": "Angular Router",
+    "path": "router-param-reuse",
+    "title": "Param route (:id): component reused, renders from paramMap",
+    "description": "routerLinks between /a, /b and /c of one `:id` route. Only the param changes, so the router keeps the component instance (the page shows its instance number) and paramMap emits the new id during the navigation, which runs from the click.",
+    "links": [
+      {
+        "label": "Angular docs (v17, archived): observable paramMap and component reuse",
+        "url": "https://v17.angular.io/guide/router-tutorial-toh#observable-parammap-and-component-reuse"
+      },
+      {
+        "label": "Angular docs: route parameters",
+        "url": "https://angular.dev/guide/routing/read-route-state#route-parameters"
+      },
+      {
+        "label": "Angular docs: the router reuses the component between /user/1 and /user/2",
+        "url": "https://angular.dev/guide/routing/data-fetching-with-resources#transitional-states-during-pending-navigations"
+      },
+      {
+        "label": "Angular API: ActivatedRoute.paramMap",
+        "url": "https://angular.dev/api/router/ActivatedRoute#paramMap"
+      }
+    ]
+  },
+  {
+    "id": "RT6b",
+    "library": "Angular Router",
+    "path": "router-param-reuse-http",
+    "title": "Param route (:id): paramMap.pipe(switchMap(http))",
+    "description": "As RT6a, but the reused component loads each id with paramMap.pipe(switchMap(id => http.get(/api/slow, 300 ms))). The URL changes in the click's navigation; the new content renders 300 ms later from the fetch the navigation started. The previous page stays on screen meanwhile.",
+    "links": [
+      {
+        "label": "Angular docs (v17, archived): observable paramMap and component reuse",
+        "url": "https://v17.angular.io/guide/router-tutorial-toh#observable-parammap-and-component-reuse"
+      },
+      {
+        "label": "Angular docs: route parameters",
+        "url": "https://angular.dev/guide/routing/read-route-state#route-parameters"
+      },
+      {
+        "label": "Angular docs: the router reuses the component between /user/1 and /user/2",
+        "url": "https://angular.dev/guide/routing/data-fetching-with-resources#transitional-states-during-pending-navigations"
+      },
+      {
+        "label": "Angular API: ActivatedRoute.paramMap",
+        "url": "https://angular.dev/api/router/ActivatedRoute#paramMap"
+      }
+    ]
+  },
+  {
+    "id": "RT7a",
+    "library": "Angular Router",
+    "path": "router-loading-text",
+    "title": "Page loads its data: \"Loading…\" text, then content",
+    "description": "routerLinks to pages that each load their data with httpResource (/api/slow, 500 ms). The router renders the new page straight away with \"Loading page B…\" text, then the data replaces it. Two contentful paints follow the URL change: which one does Chrome report?",
+    "links": [
+      {
+        "label": "Angular docs: httpResource, @if (hasValue()) … @else if (isLoading())",
+        "url": "https://angular.dev/guide/http/http-resource#using-httpresource"
+      },
+      {
+        "label": "Angular docs: resource status",
+        "url": "https://angular.dev/guide/signals/resource#resource-status"
+      }
+    ]
+  },
+  {
+    "id": "RT7b",
+    "library": "Angular Router",
+    "path": "router-loading-skeleton",
+    "title": "Page loads its data: text-free skeleton, then content",
+    "description": "As RT7a, but the placeholder is a skeleton of grey bars with no text, which is not a contentful paint. The only contentful paint is the data, 500 ms after the URL change, from the fetch the navigation started.",
+    "links": [
+      {
+        "label": "Angular docs: httpResource, @if (hasValue()) … @else if (isLoading())",
+        "url": "https://angular.dev/guide/http/http-resource#using-httpresource"
+      },
+      {
+        "label": "Angular docs: resource status",
+        "url": "https://angular.dev/guide/signals/resource#resource-status"
+      },
+      {
+        "label": "Angular docs: @defer with @placeholder",
+        "url": "https://angular.dev/guide/templates/defer#show-placeholder-content-with-placeholder"
+      }
+    ]
+  },
+  {
+    "id": "RT7c",
+    "library": "Angular Router",
+    "path": "router-loading-skeleton-active",
+    "title": "Skeleton, then content, with routerLinkActive on the links",
+    "description": "As RT7b, but the links highlight the current page with routerLinkActive, as most navs do. The router toggles the class on the links when it activates the new route, right after the URL change, and repainting the link's text is a contentful paint: it comes before the data.",
+    "links": [
+      {
+        "label": "Angular docs: httpResource, @if (hasValue()) … @else if (isLoading())",
+        "url": "https://angular.dev/guide/http/http-resource#using-httpresource"
+      },
+      {
+        "label": "Angular docs: resource status",
+        "url": "https://angular.dev/guide/signals/resource#resource-status"
+      },
+      {
+        "label": "Angular API: RouterLinkActive",
+        "url": "https://angular.dev/api/router/RouterLinkActive"
+      }
+    ]
+  },
+  {
+    "id": "RT8",
+    "library": "Angular Router",
+    "path": "router-named-outlet",
+    "title": "Named outlet opened by a link: /(panel:b)",
+    "description": "routerLinks with [{ outlets: { panel: [page] } }] open a page in <router-outlet name=\"panel\">, leaving the primary outlet alone. The URL becomes /scenarios/router-named-outlet/(panel:b). The router navigates from the click.",
+    "instructions": "Open the panels in turn. Each click should add one entry ending in (panel:…).",
+    "links": [
+      {
+        "label": "Angular docs: secondary routes with named outlets",
+        "url": "https://angular.dev/guide/routing/show-routes-with-outlets#secondary-routes-with-named-outlets"
+      },
+      {
+        "label": "Angular API: RouterOutlet, named outlets and (outlet:path) URLs",
+        "url": "https://angular.dev/api/router/RouterOutlet#description"
+      },
+      {
+        "label": "Angular docs (v17, archived): [routerLink]=\"[{ outlets: { popup: ['compose'] } }]\"",
+        "url": "https://v17.angular.io/guide/router-tutorial-toh#secondary-route-navigation-merging-routes-during-navigation"
+      }
+    ],
+    "test": {
+      "kind": "steps",
+      "ready": "panel-b",
+      "steps": [
+        {
+          "click": "panel-b",
+          "expect": [
+            "/(panel:b)"
+          ]
+        },
+        {
+          "click": "panel-c",
+          "expect": [
+            "/(panel:c)"
+          ]
+        },
+        {
+          "click": "panel-a",
+          "expect": [
+            "/(panel:a)"
+          ]
+        },
+        {
+          "click": "panel-b",
+          "expect": [
+            "/(panel:b)"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "RT9a",
+    "library": "Angular Router",
+    "path": "router-redirect",
+    "title": "Link to an old path, redirectTo: ':page'",
+    "description": "The links point at old/<page>, a route with redirectTo: ':page'. The router applies the redirect while matching, so the URL goes straight to /<page> in the navigation the click started; /old/… is never pushed.",
+    "links": [
+      {
+        "label": "Angular docs: redirecting routes",
+        "url": "https://angular.dev/guide/routing/redirecting-routes#how-to-configure-redirects"
+      },
+      {
+        "label": "Angular API: Route.redirectTo",
+        "url": "https://angular.dev/api/router/Route#redirectTo"
+      }
+    ]
+  },
+  {
+    "id": "RT9b",
+    "library": "Angular Router",
+    "path": "router-redirect-fn",
+    "title": "Link to an old path, redirectTo as a function",
+    "description": "As RT9a, but redirectTo is a function (Angular 18+) that builds the new URL from the route params. It runs synchronously while the router matches routes, in the navigation the click started.",
+    "links": [
+      {
+        "label": "Angular docs: conditional redirects (redirectTo function)",
+        "url": "https://angular.dev/guide/routing/redirecting-routes#conditional-redirects"
+      },
+      {
+        "label": "Angular API: Route.redirectTo",
+        "url": "https://angular.dev/api/router/Route#redirectTo"
+      }
+    ]
+  },
+  {
+    "id": "RT10",
+    "library": "Angular Router",
+    "path": "router-load-children-can-match",
+    "title": "loadChildren behind an async canMatch",
+    "description": "The pages are child routes loaded with loadChildren, behind a canMatch guard that waits for /api/slow (300 ms), like a feature-flag check. canMatch runs on every navigation, so each click waits for the request before the router matches, updates the URL and renders. The chunk itself loads with the first page.",
+    "links": [
+      {
+        "label": "Angular docs: lazily loaded routes (loadChildren)",
+        "url": "https://angular.dev/guide/routing/loading-strategies#lazily-loaded-components-and-routes"
+      },
+      {
+        "label": "Angular docs: CanMatch guards",
+        "url": "https://angular.dev/guide/routing/route-guards#canmatch"
+      }
+    ]
+  },
+  {
+    "id": "RT11a",
+    "library": "Angular Router",
+    "path": "router-location-go",
+    "title": "Location.go(), no router navigation",
+    "description": "The click handler calls Location.go() to push the new URL, then sets a signal the page renders from. The router doesn't navigate: Location.go() doesn't notify it. All of it runs synchronously in the click task.",
+    "links": [
+      {
+        "label": "Angular API: Location.go",
+        "url": "https://angular.dev/api/common/Location#go"
+      }
+    ]
+  },
+  {
+    "id": "RT11b",
+    "library": "Angular Router",
+    "path": "router-location-replace-state",
+    "title": "Location.replaceState(), no router navigation",
+    "description": "As RT11a, with Location.replaceState(): the URL changes but no history entry is added.",
+    "links": [
+      {
+        "label": "Angular API: Location.replaceState",
+        "url": "https://angular.dev/api/common/Location#replaceState"
+      }
+    ]
+  },
+  {
+    "id": "RT11c",
+    "library": "Angular Router",
+    "path": "router-history-push-state",
+    "title": "Raw history.pushState(), no router navigation",
+    "description": "As RT11a, calling the browser's history.pushState() directly, bypassing Angular's Location.",
+    "links": [
+      {
+        "label": "MDN: History.pushState()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/History/pushState"
+      }
+    ]
+  },
+  {
+    "id": "RT12",
+    "library": "Angular Router",
+    "path": "router-replace-url",
+    "title": "router.navigate(…, { replaceUrl: true })",
+    "description": "As scenario 2, with replaceUrl: true, so the router replaces the history entry (replaceState) instead of pushing one. The call runs synchronously in the click task.",
+    "links": [
+      {
+        "label": "Angular API: NavigationBehaviorOptions.replaceUrl",
+        "url": "https://angular.dev/api/router/NavigationBehaviorOptions#replaceUrl"
+      },
+      {
+        "label": "Angular docs: navigateByUrl with replaceUrl",
+        "url": "https://angular.dev/guide/routing/navigate-to-routes#routernavigatebyurl"
+      }
+    ]
+  },
+  {
+    "id": "RT13",
+    "library": "Angular Router",
+    "path": "router-skip-location-change",
+    "title": "Control: router.navigate(…, { skipLocationChange: true })",
+    "description": "As scenario 2, with skipLocationChange: true. The router renders the new page but never touches the URL, so there is no URL change and Chrome should report nothing.",
+    "instructions": "Click between the pages. The URL stays put, so the panel should stay empty.",
+    "links": [
+      {
+        "label": "Angular API: NavigationBehaviorOptions.skipLocationChange",
+        "url": "https://angular.dev/api/router/NavigationBehaviorOptions#skipLocationChange"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "expectNone": true
+    }
+  },
+  {
+    "id": "RT14",
+    "library": "Angular Router",
+    "path": "router-location-back",
+    "title": "In-page Back button: Location.back()",
+    "description": "The Back button's click handler calls Location.back(), i.e. history.back(). The browser traverses asynchronously and fires popstate in a later task; the router navigates from its popstate listener (navigationTrigger 'popstate').",
+    "instructions": "Click page B, then C, then Back twice. Every step should add one entry.",
+    "links": [
+      {
+        "label": "Angular API: Location.back",
+        "url": "https://angular.dev/api/common/Location#back"
+      },
+      {
+        "label": "Angular docs (v17, archived): goBack() with location.back()",
+        "url": "https://v17.angular.io/tutorial/tour-of-heroes/toh-pt5#find-the-way-back"
+      },
+      {
+        "label": "Angular API: NavigationStart.navigationTrigger ('popstate')",
+        "url": "https://angular.dev/api/router/NavigationStart#navigationTrigger"
+      }
+    ],
+    "test": {
+      "kind": "steps",
+      "start": "/a",
+      "steps": [
+        {
+          "click": "nav-b",
+          "expect": [
+            "/b"
+          ]
+        },
+        {
+          "click": "nav-c",
+          "expect": [
+            "/c"
+          ]
+        },
+        {
+          "click": "back",
+          "expect": [
+            "/b"
+          ]
+        },
+        {
+          "click": "back",
+          "expect": [
+            "/a"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "RT15",
+    "library": "Angular Router",
+    "path": "router-browser-history",
+    "title": "Browser toolbar Back and Forward",
+    "description": "The browser's own Back and Forward buttons, no interaction with the page. The browser fires popstate and the router navigates from it. A user would expect each to count as a navigation; whether Chrome reports a traversal that no page interaction started is the question.",
+    "instructions": "Click page B and C, then use the browser's Back and Forward buttons.",
+    "links": [
+      {
+        "label": "Angular API: NavigationStart.navigationTrigger ('popstate')",
+        "url": "https://angular.dev/api/router/NavigationStart#navigationTrigger"
+      },
+      {
+        "label": "Angular docs: back/forward and canceledNavigationResolution",
+        "url": "https://angular.dev/guide/routing/customizing-route-behavior#handle-canceled-navigations"
+      }
+    ],
+    "test": {
+      "kind": "steps",
+      "start": "/a",
+      "steps": [
+        {
+          "click": "nav-b",
+          "expect": [
+            "/b"
+          ]
+        },
+        {
+          "click": "nav-c",
+          "expect": [
+            "/c"
+          ]
+        },
+        {
+          "history": "back",
+          "expect": [
+            "/b"
+          ]
+        },
+        {
+          "history": "back",
+          "expect": [
+            "/a"
+          ]
+        },
+        {
+          "history": "forward",
+          "expect": [
+            "/b"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "RT16a",
+    "library": "Angular Router",
+    "path": "router-defer-immediate",
+    "title": "Page content in @defer (on immediate)",
+    "description": "routerLinks to pages whose content is in a @defer (on immediate) block, with a text-free skeleton as @placeholder. The router renders the placeholder in the click's navigation; the trigger then imports the content's chunk (one per page) and renders it when the import resolves.",
+    "links": [
+      {
+        "label": "Angular docs: @defer with @placeholder",
+        "url": "https://angular.dev/guide/templates/defer#show-placeholder-content-with-placeholder"
+      },
+      {
+        "label": "Angular docs: on immediate",
+        "url": "https://angular.dev/guide/templates/defer#immediate"
+      }
+    ]
+  },
+  {
+    "id": "RT16b",
+    "library": "Angular Router",
+    "path": "router-defer-idle",
+    "title": "Page content in @defer (on idle)",
+    "description": "As RT16a, with @defer (on idle): Angular waits for a requestIdleCallback before importing the chunk and rendering the content.",
+    "links": [
+      {
+        "label": "Angular docs: @defer with @placeholder",
+        "url": "https://angular.dev/guide/templates/defer#show-placeholder-content-with-placeholder"
+      },
+      {
+        "label": "Angular docs: on idle",
+        "url": "https://angular.dev/guide/templates/defer#idle"
+      }
+    ]
+  },
+  {
+    "id": "RT17",
+    "library": "Angular Router",
+    "path": "router-can-deactivate-dialog",
+    "title": "canDeactivate guard with an in-page confirm dialog",
+    "description": "Leaving a page runs a canDeactivate guard that opens an in-page <dialog> and returns a promise. The first click starts the navigation and only opens the dialog; the URL changes once a second click, on Leave, resolves the promise. Stay resolves false and cancels. Which click does Chrome credit?",
+    "instructions": "Click another page, then Leave in the dialog. One entry should follow Leave; none should follow Stay.",
+    "links": [
+      {
+        "label": "Angular docs: CanDeactivate guards",
+        "url": "https://angular.dev/guide/routing/route-guards#candeactivate"
+      },
+      {
+        "label": "Angular API: CanDeactivateFn",
+        "url": "https://angular.dev/api/router/CanDeactivateFn"
+      }
+    ],
+    "test": {
+      "kind": "steps",
+      "start": "/a",
+      "steps": [
+        {
+          "click": "nav-b",
+          "expect": [],
+          "label": "click b (dialog opens)"
+        },
+        {
+          "click": "confirm",
+          "expect": [
+            "/b"
+          ],
+          "label": "click Leave"
+        },
+        {
+          "click": "nav-c",
+          "expect": [],
+          "label": "click c (dialog opens)"
+        },
+        {
+          "click": "cancel",
+          "expect": [],
+          "label": "click Stay"
+        },
+        {
+          "click": "nav-c",
+          "expect": [],
+          "label": "click c (dialog opens)"
+        },
+        {
+          "click": "confirm",
+          "expect": [
+            "/c"
+          ],
+          "label": "click Leave"
+        }
+      ]
+    }
+  },
+  {
+    "id": "F1",
+    "library": "Angular forms",
+    "path": "forms-reactive-submit",
+    "title": "Reactive Forms: (ngSubmit) → HTTP → navigate",
+    "description": "A FormGroup form with three submit buttons. Clicking one makes the browser fire submit in the click task; the (ngSubmit) handler reads SubmitEvent.submitter, saves through HttpClient (/api/slow, 300 ms) and then calls router.navigate().",
+    "links": [
+      {
+        "label": "Angular docs: reactive forms, save form data with (ngSubmit)",
+        "url": "https://angular.dev/guide/forms/reactive-forms#save-form-data"
+      },
+      {
+        "label": "Angular API: FormGroupDirective.ngSubmit",
+        "url": "https://angular.dev/api/forms/FormGroupDirective#ngSubmit"
+      }
+    ]
+  },
+  {
+    "id": "F2",
+    "library": "Angular forms",
+    "path": "forms-reactive-enter",
+    "title": "Reactive Forms: press Enter in a field to submit",
+    "description": "As F1, but submitted by pressing Enter in the text field (implicit submission): the browser fires submit in the keydown's task. The handler saves through HttpClient (/api/slow, 300 ms), then navigates to the next page.",
+    "instructions": "Focus the Name field and press Enter. Each Enter should add one entry.",
+    "links": [
+      {
+        "label": "Angular docs: reactive forms, save form data with (ngSubmit)",
+        "url": "https://angular.dev/guide/forms/reactive-forms#save-form-data"
+      },
+      {
+        "label": "Angular API: FormGroupDirective.ngSubmit",
+        "url": "https://angular.dev/api/forms/FormGroupDirective#ngSubmit"
+      }
+    ],
+    "test": {
+      "kind": "steps",
+      "start": "/a",
+      "steps": [
+        {
+          "press": "Enter",
+          "into": "name",
+          "expect": [
+            "/b"
+          ]
+        },
+        {
+          "press": "Enter",
+          "into": "name",
+          "expect": [
+            "/c"
+          ]
+        },
+        {
+          "press": "Enter",
+          "into": "name",
+          "expect": [
+            "/a"
+          ]
+        },
+        {
+          "press": "Enter",
+          "into": "name",
+          "expect": [
+            "/b"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "F3",
+    "library": "Angular forms",
+    "path": "forms-value-changes-search",
+    "title": "FormControl.valueChanges with debounceTime(300) → ?q=",
+    "description": "The classic Reactive Forms type-ahead: valueChanges.pipe(debounceTime(300), distinctUntilChanged()) calls router.navigate() with ?q=. Like 6a, debounceTime runs on RxJS's asyncScheduler. angular.dev has no page showing this (it only documents the signal debounced() and Signal Forms debounce()); the links are the valueChanges API and the archived Tour of Heroes search, which pipes a Subject the same way.",
+    "instructions": "Type a few letters. The results list renders from ?q= once the router has navigated.",
+    "links": [
+      {
+        "label": "Angular API: AbstractControl.valueChanges",
+        "url": "https://angular.dev/api/forms/AbstractControl#valueChanges"
+      },
+      {
+        "label": "Angular docs (v17, archived): debounceTime(300), distinctUntilChanged()",
+        "url": "https://v17.angular.io/tutorial/tour-of-heroes/toh-pt6#chaining-rxjs-operators"
+      }
+    ],
+    "test": {
+      "kind": "search",
+      "perKey": false
+    }
+  },
+  {
+    "id": "F4",
+    "library": "Angular forms",
+    "path": "forms-ng-model-search",
+    "title": "Template-driven [(ngModel)] + (ngModelChange) → ?q= per keystroke",
+    "description": "A template-driven search box: [(ngModel)] holds the query and (ngModelChange) calls router.navigate() with ?q= on every keystroke, synchronously in the input event.",
+    "instructions": "Type a few letters. The results list renders from ?q= once the router has navigated.",
+    "links": [
+      {
+        "label": "Angular docs: template-driven forms, [(ngModel)]",
+        "url": "https://angular.dev/guide/forms/template-driven-forms#bind-input-controls-to-data-properties"
+      },
+      {
+        "label": "Angular docs: data flow in template-driven forms (ngModelChange)",
+        "url": "https://angular.dev/guide/forms#data-flow-in-template-driven-forms"
+      }
+    ],
+    "test": {
+      "kind": "search",
+      "perKey": true
+    }
+  },
+  {
+    "id": "F5",
+    "library": "Angular forms",
+    "path": "forms-radio-navigate",
+    "title": "Radio group FormControl: valueChanges → navigate",
+    "description": "A radio group bound to one FormControl (formControlName on each radio). Clicking a radio fires change; the control's valueChanges subscription calls router.navigate() synchronously in the click task.",
+    "instructions": "Pick a page. Each choice should add one entry.",
+    "links": [
+      {
+        "label": "Angular API: RadioControlValueAccessor with reactive forms",
+        "url": "https://angular.dev/api/forms/RadioControlValueAccessor#using-radio-buttons-with-reactive-form-directives"
+      },
+      {
+        "label": "Angular API: AbstractControl.valueChanges",
+        "url": "https://angular.dev/api/forms/AbstractControl#valueChanges"
+      }
+    ]
+  },
+  {
+    "id": "P1",
+    "path": "async-sync",
+    "title": "Sync: navigate() in the click handler (control)",
+    "description": "No hop. The (click) handler calls router.navigate() itself, so the navigation starts in the click task. The control for every P and O scenario.",
+    "links": [
+      {
+        "label": "Chrome: soft navigations experiment",
+        "url": "https://developer.chrome.com/docs/web-platform/soft-navigations-experiment"
+      },
+      {
+        "label": "WICG explainer: the interaction context propagates through async work (AsyncContext / Task Attribution)",
+        "url": "https://github.com/WICG/soft-navigations"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P2",
+    "path": "async-queue-microtask",
+    "title": "queueMicrotask(navigate)",
+    "description": "The click queues a microtask that calls router.navigate(). It runs at the end of the click task, before the browser does anything else, so it is still part of the click task.",
+    "links": [
+      {
+        "label": "MDN: queueMicrotask()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/queueMicrotask"
+      },
+      {
+        "label": "MDN: Using microtasks",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/HTML_DOM_API/Microtask_guide"
+      },
+      {
+        "label": "HTML spec: microtask queuing",
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#microtask-queuing"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P3",
+    "path": "async-promise-then",
+    "title": "Promise.resolve().then(navigate)",
+    "description": "The click registers a promise reaction on an already-resolved promise. The reaction job runs as a microtask at the end of the click task.",
+    "links": [
+      {
+        "label": "MDN: Promise.prototype.then()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Global_Objects/Promise/then"
+      },
+      {
+        "label": "TC39 AsyncContext: a promise reaction runs in the context of its registration, not its resolution",
+        "url": "https://github.com/tc39/proposal-async-context"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P4",
+    "path": "async-await",
+    "title": "await in an async click handler",
+    "description": "The click handler is an async function that awaits Promise.resolve(), then calls router.navigate(). The continuation is a promise reaction, a microtask at the end of the click task.",
+    "links": [
+      {
+        "label": "MDN: await",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await"
+      },
+      {
+        "label": "TC39 AsyncContext: a promise reaction runs in the context of its registration, not its resolution",
+        "url": "https://github.com/tc39/proposal-async-context"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P5",
+    "path": "async-mutation-observer",
+    "title": "MutationObserver callback",
+    "description": "A MutationObserver created at init watches a detached node. The click changes an attribute on it, and the observer callback calls router.navigate(). Mutation callbacks run as a microtask at the end of the click task, but the observer was registered before the click. Added because older libraries (Vue 2 nextTick, promise polyfills) used it as a microtask scheduler.",
+    "links": [
+      {
+        "label": "MDN: MutationObserver",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/MutationObserver"
+      },
+      {
+        "label": "DOM spec: mutation observers",
+        "url": "https://dom.spec.whatwg.org/#mutation-observers"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P6",
+    "path": "async-set-timeout-0",
+    "title": "setTimeout(navigate, 0)",
+    "description": "The click schedules a 0 ms timer. router.navigate() runs in the timer task, a new task the click scheduled.",
+    "links": [
+      {
+        "label": "MDN: setTimeout()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout"
+      },
+      {
+        "label": "HTML spec: timers",
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#dom-settimeout"
+      },
+      {
+        "label": "WICG explainer: the interaction context propagates through async work (AsyncContext / Task Attribution)",
+        "url": "https://github.com/WICG/soft-navigations"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P7",
+    "path": "async-set-timeout-300",
+    "title": "setTimeout(navigate, 300)",
+    "description": "The click schedules a 300 ms timer. router.navigate() runs in the timer task, 300 ms after the click.",
+    "links": [
+      {
+        "label": "MDN: setTimeout()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/setTimeout"
+      },
+      {
+        "label": "HTML spec: timers",
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#dom-settimeout"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P8",
+    "path": "async-set-interval",
+    "title": "setInterval started by the click, first tick",
+    "description": "The click starts a 100 ms interval. Its first tick clears it and calls router.navigate(), so the navigation runs in the first interval task.",
+    "links": [
+      {
+        "label": "MDN: setInterval()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/setInterval"
+      },
+      {
+        "label": "HTML spec: timers",
+        "url": "https://html.spec.whatwg.org/multipage/timers-and-user-prompts.html#dom-setinterval"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P9",
+    "path": "async-raf",
+    "title": "requestAnimationFrame(navigate)",
+    "description": "The click requests an animation frame. router.navigate() runs in the next frame's animation frame callbacks, in the rendering step, not in a task of its own.",
+    "links": [
+      {
+        "label": "MDN: requestAnimationFrame()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame"
+      },
+      {
+        "label": "HTML spec: animation frames",
+        "url": "https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animation-frames"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P10",
+    "path": "async-double-raf",
+    "title": "Double requestAnimationFrame",
+    "description": "The click requests a frame, which requests another: the \"after the next paint\" idiom. router.navigate() runs in the second frame's callbacks, after the click's frame has painted.",
+    "links": [
+      {
+        "label": "MDN: requestAnimationFrame()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestAnimationFrame"
+      },
+      {
+        "label": "HTML spec: animation frames",
+        "url": "https://html.spec.whatwg.org/multipage/imagebitmap-and-animations.html#animation-frames"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P11",
+    "path": "async-idle-callback",
+    "title": "requestIdleCallback(navigate)",
+    "description": "The click requests an idle callback (no timeout). router.navigate() runs in an idle period task after the next frame.",
+    "links": [
+      {
+        "label": "MDN: requestIdleCallback()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/requestIdleCallback"
+      },
+      {
+        "label": "W3C requestIdleCallback spec",
+        "url": "https://w3c.github.io/requestidlecallback/"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P12",
+    "path": "async-message-channel",
+    "title": "MessageChannel postMessage",
+    "description": "One MessageChannel created at init, like React's scheduler. The click posts a message on port2; port1's onmessage, set at init, calls router.navigate() in the message event's task.",
+    "links": [
+      {
+        "label": "MDN: MessageChannel",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/MessageChannel"
+      },
+      {
+        "label": "HTML spec: channel messaging",
+        "url": "https://html.spec.whatwg.org/multipage/web-messaging.html#channel-messaging"
+      },
+      {
+        "label": "React's scheduler: one MessageChannel, created at module init, in browsers",
+        "url": "https://github.com/facebook/react/blob/main/packages/scheduler/src/forks/Scheduler.js"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P13",
+    "path": "async-window-post-message",
+    "title": "window.postMessage to itself",
+    "description": "A message listener added to window at init. The click posts a message to its own window, and the listener calls router.navigate() in the message event's task.",
+    "links": [
+      {
+        "label": "MDN: Window.postMessage()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/postMessage"
+      },
+      {
+        "label": "HTML spec: posting messages",
+        "url": "https://html.spec.whatwg.org/multipage/web-messaging.html#posting-messages"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P13b",
+    "path": "async-broadcast-channel",
+    "title": "BroadcastChannel postMessage",
+    "description": "Two BroadcastChannels on one name, opened at init (in practice the receiver is often another tab's). The click posts on one; the other's onmessage, set at init, calls router.navigate() in the message event's task. Compare with P12 and P13.",
+    "links": [
+      {
+        "label": "MDN: BroadcastChannel",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/BroadcastChannel"
+      },
+      {
+        "label": "HTML spec: broadcasting to other browsing contexts",
+        "url": "https://html.spec.whatwg.org/multipage/web-messaging.html#broadcasting-to-other-browsing-contexts"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P14",
+    "path": "async-post-task-user-visible",
+    "title": "scheduler.postTask(navigate, { priority: 'user-visible' })",
+    "description": "The click posts a scheduler task at the default priority. router.navigate() runs in that task.",
+    "links": [
+      {
+        "label": "MDN: Scheduler.postTask()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/postTask"
+      },
+      {
+        "label": "WICG Prioritized Task Scheduling spec",
+        "url": "https://wicg.github.io/scheduling-apis/"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P15",
+    "path": "async-post-task-background",
+    "title": "scheduler.postTask(navigate, { priority: 'background' })",
+    "description": "As P14 at background priority, which runs after rendering and other work. router.navigate() runs in that low-priority task.",
+    "links": [
+      {
+        "label": "MDN: Scheduler.postTask()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/postTask"
+      },
+      {
+        "label": "MDN: Prioritized Task Scheduling API",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Prioritized_Task_Scheduling_API"
+      },
+      {
+        "label": "WICG Prioritized Task Scheduling spec",
+        "url": "https://wicg.github.io/scheduling-apis/"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P16",
+    "path": "async-scheduler-yield",
+    "title": "await scheduler.yield()",
+    "description": "The async click handler yields to the main thread, then calls router.navigate(). The continuation runs in a new prioritized task the yield scheduled.",
+    "links": [
+      {
+        "label": "MDN: Scheduler.yield()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Scheduler/yield"
+      },
+      {
+        "label": "Chrome: use scheduler.yield() to break up long tasks",
+        "url": "https://developer.chrome.com/blog/use-scheduler-yield"
+      },
+      {
+        "label": "WICG Prioritized Task Scheduling spec",
+        "url": "https://wicg.github.io/scheduling-apis/"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P17",
+    "path": "async-fetch",
+    "title": "await fetch(/api/slow)",
+    "description": "The async click handler awaits fetch() of /api/slow (300 ms) and its JSON body, then calls router.navigate() in the promise reaction after the response arrives.",
+    "links": [
+      {
+        "label": "MDN: fetch()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/fetch"
+      },
+      {
+        "label": "WICG explainer: the interaction context propagates through async work (AsyncContext / Task Attribution)",
+        "url": "https://github.com/WICG/soft-navigations"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P18",
+    "path": "async-xhr",
+    "title": "XMLHttpRequest load event",
+    "description": "The click sends a raw XMLHttpRequest to /api/slow (300 ms); the load listener calls router.navigate() in the networking task that fires load. The app's HttpClient uses withFetch(), so this is the only XHR coverage.",
+    "links": [
+      {
+        "label": "MDN: XMLHttpRequest",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/XMLHttpRequest"
+      },
+      {
+        "label": "XHR spec",
+        "url": "https://xhr.spec.whatwg.org/"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P19",
+    "path": "async-worker",
+    "title": "Web Worker round trip",
+    "description": "A module worker from a Blob URL, started at init, echoes every message. The click posts it a message; the worker's reply arrives as a message event on the main thread, whose onmessage (set at init) calls router.navigate().",
+    "links": [
+      {
+        "label": "MDN: Using Web Workers",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Workers_API/Using_web_workers"
+      },
+      {
+        "label": "MDN: Worker() constructor, type: module",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Worker/Worker"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P19b",
+    "path": "async-worker-promise",
+    "title": "Web Worker round trip, awaited as a Promise (Comlink style)",
+    "description": "The same worker as P19, but the click creates a Promise, posts the message, and awaits it; the worker's reply resolves it from the main thread's message event. router.navigate() runs in the promise reaction, which the click registered. This is how Comlink wraps worker calls.",
+    "links": [
+      {
+        "label": "Comlink: worker calls return Promises",
+        "url": "https://github.com/GoogleChromeLabs/comlink"
+      },
+      {
+        "label": "TC39 AsyncContext: a promise reaction runs in the context of its registration, not its resolution",
+        "url": "https://github.com/tc39/proposal-async-context"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P20",
+    "path": "async-indexeddb",
+    "title": "IndexedDB get request",
+    "description": "A database opened at init. The click reads one key; the request's success event calls router.navigate() in the IndexedDB task that fires it.",
+    "links": [
+      {
+        "label": "MDN: IDBObjectStore.get()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/IDBObjectStore/get"
+      },
+      {
+        "label": "MDN: Using IndexedDB",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/IndexedDB_API/Using_IndexedDB"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P20b",
+    "path": "async-indexeddb-promise",
+    "title": "IndexedDB get request, awaited as a Promise (idb style)",
+    "description": "As P20, but the click wraps the request in a Promise that its success event resolves, and awaits it, as the idb library does. router.navigate() runs in the promise reaction, which the click registered.",
+    "links": [
+      {
+        "label": "idb: IndexedDB with Promises (wraps each request in a Promise)",
+        "url": "https://github.com/jakearchibald/idb"
+      },
+      {
+        "label": "TC39 AsyncContext: a promise reaction runs in the context of its registration, not its resolution",
+        "url": "https://github.com/tc39/proposal-async-context"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P21",
+    "path": "async-digest",
+    "title": "await crypto.subtle.digest()",
+    "description": "The async click handler awaits a SHA-256 digest, computed off the main thread, then calls router.navigate() in the promise reaction after the digest resolves.",
+    "links": [
+      {
+        "label": "MDN: SubtleCrypto.digest()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/SubtleCrypto/digest"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P22",
+    "path": "async-web-locks",
+    "title": "navigator.locks.request(name, navigate)",
+    "description": "The click requests a Web Lock; the lock callback calls router.navigate() once the lock is granted, in a later task.",
+    "links": [
+      {
+        "label": "MDN: LockManager.request()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/LockManager/request"
+      },
+      {
+        "label": "MDN: Web Locks API",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Web_Locks_API"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P22b",
+    "path": "async-web-locks-promise",
+    "title": "await navigator.locks.request(name, async () => {})",
+    "description": "As P22, but the click awaits the Promise request() returns, which resolves after the lock callback finishes, and then calls router.navigate() in that promise reaction.",
+    "links": [
+      {
+        "label": "MDN: LockManager.request()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/LockManager/request"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P23",
+    "path": "async-view-transition",
+    "title": "document.startViewTransition(() => navigate())",
+    "description": "The click starts a view transition and calls router.navigate() inside the update callback, returning its promise. The browser calls the callback after it captures the old state, in the next rendering step. Angular's withViewTransitions() does the same from the router's side.",
+    "links": [
+      {
+        "label": "MDN: Document.startViewTransition()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Document/startViewTransition"
+      },
+      {
+        "label": "MDN: Using the View Transition API",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/View_Transition_API/Using"
+      },
+      {
+        "label": "CSS View Transitions spec",
+        "url": "https://drafts.csswg.org/css-view-transitions-1/#dom-document-startviewtransition"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P24",
+    "path": "async-interval-flag",
+    "title": "Poll started at init: the click sets a flag",
+    "description": "A setInterval(500) started when the page renders. The click only stores what to do; the next tick of the existing interval calls router.navigate(), in a task the click did not schedule. The minimal native form of the polling bug (5b).",
+    "links": [
+      {
+        "label": "MDN: setInterval()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/setInterval"
+      },
+      {
+        "label": "WICG explainer: the interaction context propagates through async work (AsyncContext / Task Attribution)",
+        "url": "https://github.com/WICG/soft-navigations"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P25",
+    "path": "async-interval-promise",
+    "title": "Poll started at init resolves a Promise the click awaits",
+    "description": "As P24, but the click creates a Promise, hands its resolve to the existing interval, and awaits it. The interval task resolves it; router.navigate() runs in the promise reaction, which the click registered. A reaction runs in the context it was registered in, not the one that resolved it, so this tests whether that holds for soft navigations.",
+    "links": [
+      {
+        "label": "TC39 AsyncContext: a promise reaction runs in the context of its registration, not its resolution",
+        "url": "https://github.com/tc39/proposal-async-context"
+      },
+      {
+        "label": "MDN: await",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/JavaScript/Reference/Operators/await"
+      },
+      {
+        "label": "WICG explainer: the interaction context propagates through async work (AsyncContext / Task Attribution)",
+        "url": "https://github.com/WICG/soft-navigations"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "P26",
+    "path": "async-interval-callback",
+    "title": "Poll started at init calls the callback the click registered",
+    "description": "As P24, EventEmitter style: the click pushes a callback onto a plain list, and the next tick of the existing interval calls it synchronously. Registering a function carries no context, so router.navigate() runs in the interval task, as in P24.",
+    "links": [
+      {
+        "label": "MDN: setInterval()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Window/setInterval"
+      },
+      {
+        "label": "WICG explainer: the interaction context propagates through async work (AsyncContext / Task Attribution)",
+        "url": "https://github.com/WICG/soft-navigations"
+      }
+    ],
+    "library": "Async primitives"
+  },
+  {
+    "id": "O1",
+    "path": "rxjs-subject",
+    "title": "Subject, no operator (control)",
+    "description": "The click calls next() on a Subject, and the subscriber calls router.navigate() synchronously, in the click task. The control for the O scenarios.",
+    "links": [
+      {
+        "label": "RxJS API: Subject",
+        "url": "https://rxjs.dev/api/index/class/Subject"
+      },
+      {
+        "label": "Chrome: soft navigations experiment",
+        "url": "https://developer.chrome.com/docs/web-platform/soft-navigations-experiment"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O2",
+    "path": "rxjs-delay",
+    "title": "delay(300)",
+    "description": "delay(300) schedules each click on asyncScheduler, a setInterval the click starts; router.navigate() runs in that timer task 300 ms later.",
+    "links": [
+      {
+        "label": "RxJS API: delay",
+        "url": "https://rxjs.dev/api/operators/delay"
+      },
+      {
+        "label": "RxJS 7 source: AsyncAction (asyncScheduler uses setInterval)",
+        "url": "https://github.com/ReactiveX/rxjs/blob/7.x/src/internal/scheduler/AsyncAction.ts"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O3",
+    "path": "rxjs-from-event",
+    "title": "fromEvent(host, 'click') → delay(300)",
+    "description": "As O2, but the source is fromEvent() on the scenario's host element, a native listener delegated to the buttons, instead of Angular's (click). router.navigate() runs in the delay's timer task.",
+    "links": [
+      {
+        "label": "RxJS API: fromEvent",
+        "url": "https://rxjs.dev/api/index/function/fromEvent"
+      },
+      {
+        "label": "RxJS API: delay",
+        "url": "https://rxjs.dev/api/operators/delay"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O4",
+    "path": "rxjs-debounce-time",
+    "title": "debounceTime(300), one click per step",
+    "description": "debounceTime(300) starts an asyncScheduler timer on the click; router.navigate() runs in that timer task 300 ms later. One click per step, so the timer is never rescheduled by a later event (see 6a for bursts).",
+    "links": [
+      {
+        "label": "RxJS API: debounceTime",
+        "url": "https://rxjs.dev/api/operators/debounceTime"
+      },
+      {
+        "label": "RxJS 7 source: AsyncAction",
+        "url": "https://github.com/ReactiveX/rxjs/blob/7.x/src/internal/scheduler/AsyncAction.ts"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O5",
+    "path": "rxjs-throttle-time",
+    "title": "throttleTime(300), leading",
+    "description": "throttleTime(300) with its defaults emits the leading value at once, so router.navigate() runs synchronously in the click task; the 300 ms window only drops later clicks.",
+    "links": [
+      {
+        "label": "RxJS API: throttleTime",
+        "url": "https://rxjs.dev/api/operators/throttleTime"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O6",
+    "path": "rxjs-throttle-time-trailing",
+    "title": "throttleTime(300, …, { leading: false, trailing: true })",
+    "description": "The click opens a 300 ms throttle window on asyncScheduler; the trailing value is emitted when it closes, so router.navigate() runs in the window's timer task.",
+    "links": [
+      {
+        "label": "RxJS API: throttleTime",
+        "url": "https://rxjs.dev/api/operators/throttleTime"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O7",
+    "path": "rxjs-audit-time",
+    "title": "auditTime(300)",
+    "description": "The click starts a 300 ms audit timer on asyncScheduler; the latest value is emitted when it fires, so router.navigate() runs in that timer task.",
+    "links": [
+      {
+        "label": "RxJS API: auditTime",
+        "url": "https://rxjs.dev/api/operators/auditTime"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O8",
+    "path": "rxjs-sample-time",
+    "title": "sampleTime(300)",
+    "description": "sampleTime(300) samples on an interval that starts when the pipeline is subscribed, at page init, so it predates the click. router.navigate() runs in the next tick of that existing interval.",
+    "links": [
+      {
+        "label": "RxJS API: sampleTime",
+        "url": "https://rxjs.dev/api/operators/sampleTime"
+      },
+      {
+        "label": "RxJS 7 source: sampleTime (interval from subscription)",
+        "url": "https://github.com/ReactiveX/rxjs/blob/7.x/src/internal/operators/sampleTime.ts"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O9",
+    "path": "rxjs-buffer-time",
+    "title": "bufferTime(300)",
+    "description": "bufferTime(300) closes a buffer every 300 ms from subscription, each timer started by the previous one, so the chain predates the click. The first non-empty buffer navigates to its last page, in the timer task that closed it.",
+    "links": [
+      {
+        "label": "RxJS API: bufferTime",
+        "url": "https://rxjs.dev/api/operators/bufferTime"
+      },
+      {
+        "label": "RxJS 7 source: bufferTime",
+        "url": "https://github.com/ReactiveX/rxjs/blob/7.x/src/internal/operators/bufferTime.ts"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O10",
+    "path": "rxjs-observe-on-async",
+    "title": "observeOn(asyncScheduler)",
+    "description": "Each click is re-emitted on asyncScheduler, a 0 ms setInterval the click starts. router.navigate() runs in that timer task.",
+    "links": [
+      {
+        "label": "RxJS API: observeOn",
+        "url": "https://rxjs.dev/api/operators/observeOn"
+      },
+      {
+        "label": "RxJS API: asyncScheduler",
+        "url": "https://rxjs.dev/api/index/const/asyncScheduler"
+      },
+      {
+        "label": "RxJS 7 source: AsyncAction",
+        "url": "https://github.com/ReactiveX/rxjs/blob/7.x/src/internal/scheduler/AsyncAction.ts"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O11",
+    "path": "rxjs-observe-on-asap",
+    "title": "observeOn(asapScheduler)",
+    "description": "Each click is re-emitted on asapScheduler, which RxJS 7 runs from Promise.resolve().then(), so router.navigate() runs in a microtask at the end of the click task.",
+    "links": [
+      {
+        "label": "RxJS API: asapScheduler",
+        "url": "https://rxjs.dev/api/index/const/asapScheduler"
+      },
+      {
+        "label": "RxJS 7 source: Immediate (asapScheduler uses a resolved Promise)",
+        "url": "https://github.com/ReactiveX/rxjs/blob/7.x/src/internal/util/Immediate.ts"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O12",
+    "path": "rxjs-observe-on-animation-frame",
+    "title": "observeOn(animationFrameScheduler)",
+    "description": "Each click is re-emitted on animationFrameScheduler, so router.navigate() runs in the next frame's requestAnimationFrame callback. Browser only.",
+    "links": [
+      {
+        "label": "RxJS API: animationFrameScheduler",
+        "url": "https://rxjs.dev/api/index/const/animationFrameScheduler"
+      },
+      {
+        "label": "RxJS 7 source: AnimationFrameAction",
+        "url": "https://github.com/ReactiveX/rxjs/blob/7.x/src/internal/scheduler/AnimationFrameAction.ts"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O13",
+    "path": "rxjs-switch-map-http",
+    "title": "switchMap → HttpClient /api/slow",
+    "description": "Each click switches to HttpClient.get(/api/slow, 300 ms) on the fetch backend; router.navigate() runs in the subscriber after the response arrives.",
+    "links": [
+      {
+        "label": "RxJS API: switchMap",
+        "url": "https://rxjs.dev/api/operators/switchMap"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O14",
+    "path": "rxjs-exhaust-map-http",
+    "title": "exhaustMap → HttpClient /api/slow",
+    "description": "As O13 with exhaustMap, which ignores clicks while a request is in flight. router.navigate() runs after the response.",
+    "links": [
+      {
+        "label": "RxJS API: exhaustMap",
+        "url": "https://rxjs.dev/api/operators/exhaustMap"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O15",
+    "path": "rxjs-concat-map-http",
+    "title": "concatMap → HttpClient /api/slow",
+    "description": "As O13 with concatMap, which queues clicks behind the request in flight. One click per step, so each request starts from its click. router.navigate() runs after the response.",
+    "links": [
+      {
+        "label": "RxJS API: concatMap",
+        "url": "https://rxjs.dev/api/operators/concatMap"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O16",
+    "path": "rxjs-merge-map-http",
+    "title": "mergeMap → HttpClient /api/slow",
+    "description": "As O13 with mergeMap, which runs requests in parallel. router.navigate() runs after the response.",
+    "links": [
+      {
+        "label": "RxJS API: mergeMap",
+        "url": "https://rxjs.dev/api/operators/mergeMap"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O17",
+    "path": "rxjs-with-latest-from",
+    "title": "withLatestFrom(a timer already running)",
+    "description": "withLatestFrom(timer(0, 1000)), the timer subscribed at page init. The click emits at once with the timer's latest value, so router.navigate() runs synchronously in the click task; the timer is only read.",
+    "links": [
+      {
+        "label": "RxJS API: withLatestFrom",
+        "url": "https://rxjs.dev/api/operators/withLatestFrom"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O18",
+    "path": "rxjs-zip",
+    "title": "zip(clicks, an interval already running)",
+    "description": "zip(clicks, interval(1500)), the interval subscribed at page init. Each click waits for the next tick, so router.navigate() runs in the interval task, which predates the click. The interval is slower than the clicks, so no tick is buffered; with a buffered tick zip would emit in the click task.",
+    "links": [
+      {
+        "label": "RxJS API: zip",
+        "url": "https://rxjs.dev/api/index/function/zip"
+      },
+      {
+        "label": "RxJS API: interval",
+        "url": "https://rxjs.dev/api/index/function/interval"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "timeoutMs": 4000
+    },
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O19",
+    "path": "rxjs-combine-latest",
+    "title": "combineLatest with a BehaviorSubject",
+    "description": "combineLatest([clicks, filters$]), filters$ a BehaviorSubject with a value since init. The click emits at once, so router.navigate() runs synchronously in the click task.",
+    "links": [
+      {
+        "label": "RxJS API: combineLatest",
+        "url": "https://rxjs.dev/api/index/function/combineLatest"
+      },
+      {
+        "label": "RxJS API: BehaviorSubject",
+        "url": "https://rxjs.dev/api/index/class/BehaviorSubject"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O20",
+    "path": "rxjs-to-observable",
+    "title": "toObservable(signal), the click sets the signal",
+    "description": "The click sets a signal; toObservable() emits it from an effect, which Angular runs during the change detection the signal write scheduled. router.navigate() runs in that later task, as in A1.",
+    "links": [
+      {
+        "label": "Angular API: toObservable",
+        "url": "https://angular.dev/api/core/rxjs-interop/toObservable"
+      },
+      {
+        "label": "Angular docs: RxJS interop",
+        "url": "https://angular.dev/ecosystem/rxjs-interop"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O21",
+    "path": "rxjs-first-value-from",
+    "title": "await firstValueFrom(ticks$), ticks$ fed by an existing interval",
+    "description": "An interval(500), subscribed at init, feeds a Subject. The click handler awaits firstValueFrom() of that Subject: the Promise is created and awaited in the click task, and resolved from the interval's task. router.navigate() runs in the promise reaction. Compare with O22, the same Subject subscribed directly. If this one is reported, awaiting a Promise is a mitigation for the polling bug.",
+    "links": [
+      {
+        "label": "RxJS API: firstValueFrom",
+        "url": "https://rxjs.dev/api/index/function/firstValueFrom"
+      },
+      {
+        "label": "TC39 AsyncContext: a promise reaction runs in the context of its registration, not its resolution",
+        "url": "https://github.com/tc39/proposal-async-context"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O22",
+    "path": "rxjs-subject-take-1",
+    "title": "ticks$.pipe(take(1)), ticks$ fed by an existing interval",
+    "description": "As O21, but the click subscribes to the same Subject directly with take(1). The Subject emits synchronously in the interval's task, so router.navigate() runs there.",
+    "links": [
+      {
+        "label": "RxJS API: take",
+        "url": "https://rxjs.dev/api/operators/take"
+      },
+      {
+        "label": "RxJS API: Subject",
+        "url": "https://rxjs.dev/api/index/class/Subject"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O23",
+    "path": "rxjs-retry",
+    "title": "HTTP fails once, retry({ count: 1, delay: 300 })",
+    "description": "The click requests /api/timing/flaky, which answers 503 the first time per id; retry() waits 300 ms on a timer started from the error, requests again, and router.navigate() runs after the second response. The 503 shows in the console as a failed request, as expected.",
+    "links": [
+      {
+        "label": "RxJS API: retry",
+        "url": "https://rxjs.dev/api/operators/retry"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "O24",
+    "path": "rxjs-share",
+    "title": "share() over an existing interval, the click takes 1",
+    "description": "interval(500).pipe(share()), kept running since init by another subscriber, like a live ticker. The click subscribes with take(1), joining the shared subscription, so router.navigate() runs in the existing interval's task.",
+    "links": [
+      {
+        "label": "RxJS API: share",
+        "url": "https://rxjs.dev/api/operators/share"
+      },
+      {
+        "label": "RxJS API: take",
+        "url": "https://rxjs.dev/api/operators/take"
+      }
+    ],
+    "library": "RxJS operators"
+  },
+  {
+    "id": "NO1",
+    "library": "Native Observable",
+    "path": "native-when-click",
+    "title": "when('click').map().filter() → navigate",
+    "description": "Was A6. The browser's own Observable, no Angular event binding: one delegated host.when('click').map(…).filter(…) subscription reads the clicked button's page. navigate() runs in the subscriber, synchronously inside the click's dispatch. The control for every other NO scenario.",
+    "links": [
+      {
+        "label": "WICG explainer: when('click').filter() over a container (example 3)",
+        "url": "https://github.com/WICG/observable#example-3"
+      },
+      {
+        "label": "MDN: EventTarget.when()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/when"
+      },
+      {
+        "label": "WICG Observable spec: when()",
+        "url": "https://wicg.github.io/observable/#dom-eventtarget-when"
+      },
+      {
+        "label": "MDN: Observable.map()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/map"
+      },
+      {
+        "label": "MDN: Observable.filter()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/filter"
+      },
+      {
+        "label": "Chrome Platform Status: Observable API, shipped in 135",
+        "url": "https://chromestatus.com/feature/5154593776599040"
+      },
+      {
+        "label": "Chrome 135 release notes: Observable API",
+        "url": "https://developer.chrome.com/release-notes/135"
+      }
+    ]
+  },
+  {
+    "id": "NO2",
+    "library": "Native Observable",
+    "path": "native-switch-map",
+    "title": "when('click').switchMap(fetch) → navigate",
+    "description": "Was A7. As NO1, with .switchMap() to a fetch() of /api/slow (300 ms) before navigating. The mapper returns a Promise, which switchMap converts with Observable.from(). navigate() runs in the reaction to the fetch() the click started.",
+    "links": [
+      {
+        "label": "MDN: Observable.switchMap()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/switchMap"
+      },
+      {
+        "label": "WICG Observable spec: switchMap()",
+        "url": "https://wicg.github.io/observable/#dom-observable-switchmap"
+      },
+      {
+        "label": "Chrome Platform Status: Observable API, shipped in 135",
+        "url": "https://chromestatus.com/feature/5154593776599040"
+      }
+    ]
+  },
+  {
+    "id": "NO3",
+    "library": "Native Observable",
+    "path": "native-flat-map",
+    "title": "when('click').flatMap(fetch) → navigate",
+    "description": "Each click saves through fetch() (/api/slow, 300 ms) before navigating. The native flatMap() doesn't merge like RxJS mergeMap: it subscribes to one inner Observable at a time and queues the rest, like concatMap, so saves run in click order. navigate() runs in the reaction to the fetch() the click started (or, if clicks queue, the one the previous save's completion started).",
+    "links": [
+      {
+        "label": "MDN: Observable.flatMap()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/flatMap"
+      },
+      {
+        "label": "WICG Observable spec: flatMap()",
+        "url": "https://wicg.github.io/observable/#dom-observable-flatmap"
+      }
+    ]
+  },
+  {
+    "id": "NO4",
+    "library": "Native Observable",
+    "path": "native-take-until-catch",
+    "title": "takeUntil(teardown) + inspect() + catch() + finally()",
+    "description": "One realistic chain: when('click').takeUntil(destroySignal.when('abort')) instead of a subscribe() signal; .inspect() logs each click and marks its button aria-busy; .switchMap() to a request with AbortSignal.timeout(250) on a 2 s endpoint, which fails; .catch() recovers with a fallback request (/api/slow, 100 ms); .finally() clears aria-busy. navigate() runs in the reaction to the fallback fetch(), which the timeout's task started, which the click started.",
+    "links": [
+      {
+        "label": "MDN: Observable.takeUntil()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/takeUntil"
+      },
+      {
+        "label": "WICG Observable spec: takeUntil()",
+        "url": "https://wicg.github.io/observable/#dom-observable-takeuntil"
+      },
+      {
+        "label": "MDN: Observable.inspect()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/inspect"
+      },
+      {
+        "label": "WICG Observable spec: inspect()",
+        "url": "https://wicg.github.io/observable/#dom-observable-inspect"
+      },
+      {
+        "label": "MDN: Observable.catch()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/catch"
+      },
+      {
+        "label": "WICG Observable spec: catch()",
+        "url": "https://wicg.github.io/observable/#dom-observable-catch"
+      },
+      {
+        "label": "MDN: Observable.finally()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/finally"
+      },
+      {
+        "label": "WICG Observable spec: finally()",
+        "url": "https://wicg.github.io/observable/#dom-observable-finally"
+      },
+      {
+        "label": "WICG explainer: takeUntil(element.when('mouseup')) (example 2)",
+        "url": "https://github.com/WICG/observable#example-2"
+      },
+      {
+        "label": "MDN: AbortSignal.timeout()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/AbortSignal/timeout_static"
+      }
+    ]
+  },
+  {
+    "id": "NO5",
+    "library": "Native Observable",
+    "path": "native-drop-take",
+    "title": "Click twice to confirm: take(1) arms, drop(1).take(1) navigates",
+    "description": "Per button, button.when('click').take(1) relabels it “Click again”, and button.when('click').drop(1).take(1) navigates on the second click, then everything re-arms. The first click of each pair is a control (no URL change); navigate() runs synchronously in the second click's dispatch.",
+    "instructions": "Click a button twice: the first click arms it, the second opens the page.",
+    "links": [
+      {
+        "label": "MDN: Observable.take()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/take"
+      },
+      {
+        "label": "WICG Observable spec: take()",
+        "url": "https://wicg.github.io/observable/#dom-observable-take"
+      },
+      {
+        "label": "MDN: Observable.drop()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/drop"
+      },
+      {
+        "label": "WICG Observable spec: drop()",
+        "url": "https://wicg.github.io/observable/#dom-observable-drop"
+      }
+    ],
+    "test": {
+      "kind": "steps",
+      "start": "/a",
+      "steps": [
+        {
+          "click": "nav-b",
+          "expect": [],
+          "label": "click b (arm)"
+        },
+        {
+          "click": "nav-b",
+          "expect": [
+            "/b"
+          ],
+          "label": "click b (confirm)"
+        },
+        {
+          "click": "nav-c",
+          "expect": [],
+          "label": "click c (arm)"
+        },
+        {
+          "click": "nav-c",
+          "expect": [
+            "/c"
+          ],
+          "label": "click c (confirm)"
+        }
+      ]
+    }
+  },
+  {
+    "id": "NO6",
+    "library": "Native Observable",
+    "path": "native-first-loop",
+    "title": "Async loop: for (;;) await host.when('click').first() → navigate",
+    "description": "An async loop instead of a subscription: each iteration subscribes with first(), awaits the next click, then navigates. first() resolves its Promise inside the click's dispatch, but navigate() runs in the await's continuation: a microtask whose reaction was registered at the previous iteration, before the click happened. Chrome carries the context from where the await was registered, which traces back to the loop's start at init, not to the click (the same happens with a plain `await new Promise(r => el.addEventListener('click', r, { once: true }))` loop).",
+    "links": [
+      {
+        "label": "MDN: Observable.first()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/first"
+      },
+      {
+        "label": "WICG Observable spec: first()",
+        "url": "https://wicg.github.io/observable/#dom-observable-first"
+      },
+      {
+        "label": "WICG explainer: element.when('click').first().then(…) (Concerns)",
+        "url": "https://github.com/WICG/observable#concerns"
+      }
+    ]
+  },
+  {
+    "id": "NO7",
+    "library": "Native Observable",
+    "path": "native-find-loop",
+    "title": "Async loop: for (;;) await host.when('click').find(isNavButton) → navigate",
+    "description": "As NO6 with find(): each iteration awaits the first click that lands on a page button and ignores the rest. find() resolves inside that click's dispatch; navigate() runs in the await's continuation, registered before the click.",
+    "links": [
+      {
+        "label": "MDN: Observable.find()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/find"
+      },
+      {
+        "label": "WICG Observable spec: find()",
+        "url": "https://wicg.github.io/observable/#dom-observable-find"
+      }
+    ]
+  },
+  {
+    "id": "NO8",
+    "library": "Native Observable",
+    "path": "native-for-each",
+    "title": "await clicks.forEach(navigate, { signal })",
+    "description": "forEach() as the subscription: await pageClicks.forEach(navigate, { signal }) inside an async function. The callback runs synchronously in each click's dispatch, so navigate() does too; the Promise only settles when the stream ends (here, it rejects when the scenario is destroyed).",
+    "links": [
+      {
+        "label": "MDN: Observable.forEach()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/forEach"
+      },
+      {
+        "label": "WICG Observable spec: forEach()",
+        "url": "https://wicg.github.io/observable/#dom-observable-foreach"
+      }
+    ]
+  },
+  {
+    "id": "NO9",
+    "library": "Native Observable",
+    "path": "native-debounce",
+    "title": "Search debounced with new Observable(), synced to the URL",
+    "description": "input.when('input').switchMap(() => new Observable(subscriber => { setTimeout(next + complete, 300); subscriber.addTeardown(clearTimeout) })) → router.navigate([], { queryParams: { q } }). Each keystroke subscribes a fresh inner Observable whose setTimeout starts in that keystroke's task; switchMap aborts the previous one and its teardown clears the previous timer. navigate() runs in the last keystroke's timer (compare 6a, where RxJS debounceTime reuses the first keystroke's setInterval).",
+    "instructions": "Type a few letters quickly. A soft navigation should follow when you stop typing.",
+    "links": [
+      {
+        "label": "MDN: Observable() constructor",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/Observable"
+      },
+      {
+        "label": "WICG Observable spec: the Subscriber interface",
+        "url": "https://wicg.github.io/observable/#subscriber-api"
+      },
+      {
+        "label": "MDN: Subscriber.addTeardown()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Subscriber/addTeardown"
+      },
+      {
+        "label": "MDN: EventTarget.when()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/when"
+      },
+      {
+        "label": "Angular docs: router.navigate([], { queryParams })",
+        "url": "https://angular.dev/guide/routing/read-route-state"
+      }
+    ],
+    "test": {
+      "kind": "search",
+      "perKey": false
+    }
+  },
+  {
+    "id": "NO10",
+    "library": "Native Observable",
+    "path": "native-polling-click",
+    "title": "Polling started by the click: switchMap(every(500) → status → take(1))",
+    "description": "The native form of 5a. The click switchMaps to an interval Observable built with the constructor (setInterval in the subscribe callback, cleared by addTeardown), which switchMaps each tick to GET /api/status (a constructor Observable whose fetch() uses subscriber.signal), then filter(done).take(1). The job takes 1.5 s. navigate() runs in the reaction to the status fetch() of a later tick of the interval the click created.",
+    "links": [
+      {
+        "label": "MDN: Observable() constructor",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/Observable"
+      },
+      {
+        "label": "WICG Observable spec: the Subscriber interface",
+        "url": "https://wicg.github.io/observable/#subscriber-api"
+      },
+      {
+        "label": "MDN: Subscriber.signal",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Subscriber/signal"
+      },
+      {
+        "label": "MDN: Observable.take()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/take"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "timeoutMs": 6000
+    }
+  },
+  {
+    "id": "NO11",
+    "library": "Native Observable",
+    "path": "native-polling-background",
+    "title": "Polling that predates the click: every(1000) subscribed at init",
+    "description": "The native form of the polling bug (5b). An interval Observable is subscribed when the scenario starts; the click's when('click') subscriber only records the page it waits for. A later tick maps to the pending job, switchMaps to GET /api/status, and navigate() runs in that fetch()'s reaction, which descends from the init, not from the click.",
+    "links": [
+      {
+        "label": "MDN: Observable() constructor",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/Observable"
+      },
+      {
+        "label": "MDN: Observable.switchMap()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/switchMap"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "timeoutMs": 6000
+    }
+  },
+  {
+    "id": "NO12",
+    "library": "Native Observable",
+    "path": "native-from-promise",
+    "title": "Observable.from(a Promise made at init) → navigate",
+    "description": "The pages the user may open come from /api/native/pages, fetched once when the scenario starts. Each click switchMaps to Observable.from(thatPromise).map(…). The Promise settled long before the click, but Observable.from() subscribes to it (calls then()) from the click, so navigate() runs in a microtask the click registered.",
+    "links": [
+      {
+        "label": "MDN: Observable.from()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/from_static"
+      },
+      {
+        "label": "WICG Observable spec: from()",
+        "url": "https://wicg.github.io/observable/#dom-observable-from"
+      }
+    ]
+  },
+  {
+    "id": "NO13",
+    "library": "Native Observable",
+    "path": "native-from-stream",
+    "title": "Observable.from(response.body): read a stream to the end → navigate",
+    "description": "The click fetches /api/native/stream, which streams four NDJSON lines over ~300 ms. Observable.from(response.body.pipeThrough(new TextDecoderStream())) reads the ReadableStream as an async iterable and reduce() joins the chunks; the last line names the page. navigate() runs once the last chunk has been read, in the stream's read() reactions that descend from the click's fetch().",
+    "links": [
+      {
+        "label": "MDN: Observable.from()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/from_static"
+      },
+      {
+        "label": "WICG Observable spec: from()",
+        "url": "https://wicg.github.io/observable/#dom-observable-from"
+      },
+      {
+        "label": "MDN: Observable.reduce()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/reduce"
+      },
+      {
+        "label": "MDN: ReadableStream async iteration",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/ReadableStream#async_iteration"
+      }
+    ]
+  },
+  {
+    "id": "NO14",
+    "library": "Native Observable",
+    "path": "native-from-iterable",
+    "title": "form.when('submit') → Observable.from(FormData) → navigate",
+    "description": "Observable.from() of a sync iterable: a small filter form whose submit buttons pick the page. form.when('submit').inspect(e => e.preventDefault()), then Observable.from(new FormData(form, submitter)).reduce() folds the entries into route params (page, sort). The click dispatches the submit event in its own task; navigate() runs in the microtask after it, from reduce()'s Promise.",
+    "links": [
+      {
+        "label": "MDN: Observable.from()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/from_static"
+      },
+      {
+        "label": "WICG Observable spec: from()",
+        "url": "https://wicg.github.io/observable/#dom-observable-from"
+      },
+      {
+        "label": "MDN: Observable.reduce()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/reduce"
+      },
+      {
+        "label": "MDN: FormData() constructor with a submitter",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/FormData/FormData"
+      }
+    ],
+    "test": {
+      "kind": "steps",
+      "start": "/a",
+      "steps": [
+        {
+          "click": "nav-b",
+          "expect": [
+            "/b?sort=newest"
+          ]
+        },
+        {
+          "click": "nav-c",
+          "expect": [
+            "/c?sort=newest"
+          ]
+        },
+        {
+          "click": "nav-a",
+          "expect": [
+            "/a?sort=newest"
+          ]
+        },
+        {
+          "click": "nav-b",
+          "expect": [
+            "/b?sort=newest"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "NO15",
+    "library": "Native Observable",
+    "path": "native-document-when",
+    "title": "document.when('click'), delegated at document level → navigate",
+    "description": "As NO1, but the delegate listens on document, the way click tracking and link interception are often written, filtered to this scenario's buttons. navigate() runs synchronously in the click's dispatch, at the document stage of bubbling.",
+    "links": [
+      {
+        "label": "MDN: EventTarget.when()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/when"
+      },
+      {
+        "label": "WICG Observable spec: when()",
+        "url": "https://wicg.github.io/observable/#dom-eventtarget-when"
+      }
+    ]
+  },
+  {
+    "id": "NO16",
+    "library": "Native Observable",
+    "path": "native-keydown-enter",
+    "title": "input.when('keydown').filter(Enter) → ?q=",
+    "description": "A search box that only searches on Enter: input.when('keydown').filter(e => e.key === 'Enter' && !e.isComposing).map(() => input.value) → router.navigate([], { queryParams: { q } }). Typing is a control; navigate() runs synchronously in the Enter keydown's dispatch.",
+    "instructions": "Type a query and press Enter.",
+    "links": [
+      {
+        "label": "MDN: EventTarget.when()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/when"
+      },
+      {
+        "label": "MDN: Observable.filter()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/filter"
+      },
+      {
+        "label": "Angular docs: router.navigate([], { queryParams })",
+        "url": "https://angular.dev/guide/routing/read-route-state"
+      }
+    ],
+    "test": {
+      "kind": "steps",
+      "ready": "search",
+      "steps": [
+        {
+          "type": "swi",
+          "into": "search",
+          "expect": []
+        },
+        {
+          "press": "Enter",
+          "into": "search",
+          "expect": [
+            "?q=swi"
+          ]
+        },
+        {
+          "type": "tch",
+          "into": "search",
+          "expect": []
+        },
+        {
+          "press": "Enter",
+          "into": "search",
+          "expect": [
+            "?q=switch"
+          ]
+        }
+      ]
+    }
+  },
+  {
+    "id": "NO17",
+    "library": "Native Observable",
+    "path": "native-capture",
+    "title": "when('click', { capture: true }) past stopPropagation() → navigate",
+    "description": "The buttons call event.stopPropagation() in their own (click) handler, as some component libraries' buttons do, so a bubbling delegate never sees the click. host.when('click', { capture: true }) runs on the way down instead. navigate() runs synchronously in the capture listener. ({ passive: true } isn't tested: it only stops preventDefault(), which a click navigation doesn't use.)",
+    "links": [
+      {
+        "label": "MDN: EventTarget.when()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/when"
+      },
+      {
+        "label": "WICG Observable spec: ObservableEventListenerOptions",
+        "url": "https://wicg.github.io/observable/#dictdef-observableeventlisteneroptions"
+      }
+    ]
+  },
+  {
+    "id": "NO18",
+    "library": "Native Observable",
+    "path": "native-rxjs-interop",
+    "title": "Native when('click') bridged into RxJS → switchMap(HttpClient) → navigate",
+    "description": "The migration path: new rxjs.Observable(sub => nativeClicks.subscribe({ next, error, complete }, { signal })) wraps the native stream (RxJS can't take it with from(): it has no Symbol.observable), then RxJS switchMap to HttpClient (/api/slow, 300 ms). navigate() runs in the reaction to HttpClient's fetch(), started synchronously from the click.",
+    "links": [
+      {
+        "label": "WICG explainer: userland libraries",
+        "url": "https://github.com/WICG/observable#userland-libraries"
+      },
+      {
+        "label": "RxJS docs: new Observable(subscribe)",
+        "url": "https://rxjs.dev/guide/observable"
+      },
+      {
+        "label": "MDN: Observable.subscribe()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Observable/subscribe"
+      }
+    ]
+  },
+  {
+    "id": "NO19",
+    "library": "Native Observable",
+    "path": "native-navigation-api",
+    "title": "Experimental: navigation.when('navigate') + intercept(), no router push",
+    "description": "Plain <a href> links, no routerLink. navigation.when('navigate') filters for interceptable navigations inside this scenario and calls event.intercept({ handler }); the browser commits the URL synchronously in the click's dispatch, and the handler sets a signal the page renders from. The Angular route has componentless :page children so the router still matches these URLs on reload and back/forward, and every other navigation stays the router's.",
+    "links": [
+      {
+        "label": "MDN: Navigation navigate event",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/Navigation/navigate_event"
+      },
+      {
+        "label": "MDN: NavigateEvent.intercept()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/NavigateEvent/intercept"
+      },
+      {
+        "label": "MDN: EventTarget.when()",
+        "url": "https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/when"
+      }
+    ]
+  },
+  {
+    "id": "A1",
+    "library": "Angular signals",
+    "path": "angular-effect-navigate",
+    "title": "Click sets a signal, an effect() navigates",
+    "description": "The click handler only writes a signal. An effect() reads it and calls router.navigate(). Angular runs effects during the change detection the signal write scheduled, so the navigation runs in a later task than the click.",
+    "links": [
+      {
+        "label": "Angular docs: effects, syncing signal state to imperative APIs",
+        "url": "https://angular.dev/guide/signals/effect"
+      }
+    ]
+  },
+  {
+    "id": "A2",
+    "library": "Angular signals",
+    "path": "angular-http-resource",
+    "title": "Click → httpResource loads → effect() navigates",
+    "description": "The click sets the id an httpResource() is keyed by (clicking the loaded one calls reload()). The resource requests /api/slow (300 ms) from its own effect, and when value() changes an effect() calls router.navigate().",
+    "links": [
+      {
+        "label": "Angular docs: httpResource, reactive request, signals usable in effect",
+        "url": "https://angular.dev/guide/http/http-resource"
+      },
+      {
+        "label": "Angular docs: resource params, status and reload()",
+        "url": "https://angular.dev/guide/signals/resource"
+      }
+    ]
+  },
+  {
+    "id": "A3",
+    "library": "Angular signals",
+    "path": "angular-debounced-search",
+    "title": "Search with debounced(), synced to the URL",
+    "description": "The debounced() guide's search box: (input) sets a signal, debounced(query, 300) settles it, and an effect() syncs the settled value to ?q=. Unlike 6a's debounceTime, debounced() starts a fresh setTimeout from its effect after every keystroke.",
+    "instructions": "Type a few letters quickly. A soft navigation should follow when you stop typing.",
+    "links": [
+      {
+        "label": "Angular docs: debounced() (experimental)",
+        "url": "https://angular.dev/guide/signals/debounced"
+      },
+      {
+        "label": "Angular docs: router.navigate([], { queryParams })",
+        "url": "https://angular.dev/guide/routing/read-route-state"
+      }
+    ],
+    "test": {
+      "kind": "search",
+      "perKey": false
+    }
+  },
+  {
+    "id": "A4",
+    "library": "Angular forms",
+    "path": "angular-signal-forms-search",
+    "title": "Signal Forms: debounced search field, synced to the URL",
+    "description": "A Signal Forms field with debounce(query, 300) in its schema, so the model changes only once typing pauses; an effect() syncs the model to ?q=. The debounce is a setTimeout started from each input event.",
+    "instructions": "Type a few letters quickly. A soft navigation should follow when you stop typing.",
+    "links": [
+      {
+        "label": "Angular docs: Signal Forms debounce() for a search field",
+        "url": "https://angular.dev/guide/forms/signals/form-logic"
+      },
+      {
+        "label": "Angular docs: Signal Forms debouncing (async operations)",
+        "url": "https://angular.dev/guide/forms/signals/async-operations"
+      },
+      {
+        "label": "Angular docs: router.navigate([], { queryParams })",
+        "url": "https://angular.dev/guide/routing/read-route-state"
+      }
+    ],
+    "test": {
+      "kind": "search",
+      "perKey": false
+    }
+  },
+  {
+    "id": "A5",
+    "library": "Angular forms",
+    "path": "angular-signal-forms-submit",
+    "title": "Signal Forms: submit() → HTTP → navigate",
+    "description": "The submission guide's side-effect flow: the click awaits submit(form, action), the action saves through HttpClient (/api/slow, 300 ms), and on success the handler calls router.navigate().",
+    "links": [
+      {
+        "label": "Angular docs: Signal Forms submission, handling side effects",
+        "url": "https://angular.dev/guide/forms/signals/form-submission"
+      }
+    ]
+  },
+  {
+    "id": "N1",
+    "library": "NgRx",
+    "path": "ngrx-rx-method-call",
+    "title": "NgRx SignalStore: rxMethod called from the click",
+    "description": "The control for N2. The click handler calls a SignalStore rxMethod with the target URL. Its chain exhaustMaps a request to /api/slow (300 ms) and navigates in tapResponse’s next.",
+    "links": [
+      {
+        "label": "NgRx docs: rxMethod, handling API calls with tapResponse (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/signals/rxjs-integration.md"
+      },
+      {
+        "label": "NgRx docs: SignalStore reactive methods (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/signals/signal-store/index.md"
+      }
+    ]
+  },
+  {
+    "id": "N2",
+    "library": "NgRx",
+    "path": "ngrx-rx-method-signal",
+    "title": "NgRx SignalStore: rxMethod fed by a state signal",
+    "description": "The same store and chain as N1, but the component calls the rxMethod once with the store’s target signal, and the click only patchState()s the target. rxMethod watches the signal with an Angular effect(), so the request starts when change detection runs that effect, not in the click.",
+    "links": [
+      {
+        "label": "NgRx docs: rxMethod fed by a signal, loadBookById(selectedBookId) (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/signals/rxjs-integration.md"
+      },
+      {
+        "label": "NgRx docs: SignalStore loadByQuery(store.filter.query) (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/signals/signal-store/index.md"
+      }
+    ]
+  },
+  {
+    "id": "N3",
+    "library": "NgRx",
+    "path": "ngrx-signal-store-poll",
+    "title": "NgRx SignalStore: a poll started in withHooks onInit",
+    "description": "A component-level SignalStore starts polling in withHooks({ onInit }) by feeding its checkStatus rxMethod an interval(1000), so the poll runs before any click. The click only patches the pending payment into state; a later tick checks /api/status and navigates once the 1.5 s job is done.",
+    "links": [
+      {
+        "label": "NgRx docs: withHooks onInit starting an interval (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/signals/signal-store/lifecycle-hooks.md"
+      },
+      {
+        "label": "NgRx docs: rxMethod fed by interval(2_000) (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/signals/rxjs-integration.md"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "timeoutMs": 6000
+    }
+  },
+  {
+    "id": "N4",
+    "library": "NgRx",
+    "path": "ngrx-signal-store-search",
+    "title": "NgRx SignalStore: debounced search synced to the URL",
+    "description": "The docs’ BookSearchStore: the input calls updateQuery(), and loadByQuery, an rxMethod fed by the query signal, runs debounceTime(300) → distinctUntilChanged() → switchMap(search API). Added, as a real search page would: after the debounce it writes ?q= with router.navigate(). The results render from the store when /api/ngrx/search answers (200 ms). Unlike 6a, each keystroke reaches the debounce through an effect().",
+    "instructions": "Type a few letters quickly. A soft navigation should follow when you stop typing.",
+    "links": [
+      {
+        "label": "NgRx docs: SignalStore loadByQuery with debounceTime(300) (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/signals/signal-store/index.md"
+      },
+      {
+        "label": "NgRx docs: rxMethod fed by a signal (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/signals/rxjs-integration.md"
+      }
+    ],
+    "test": {
+      "kind": "search",
+      "perKey": false
+    }
+  },
+  {
+    "id": "N5",
+    "library": "NgRx",
+    "path": "ngrx-signal-store-events",
+    "title": "NgRx SignalStore Events: event handler navigates",
+    "description": "The Events plugin: the click dispatches saveClicked with injectDispatch(). A withEventHandlers handler exhaustMaps a request to /api/slow (300 ms) and maps the response to savedSuccess with mapResponse; a second handler navigates on savedSuccess. withReducer tracks a saving flag that isn’t rendered.",
+    "links": [
+      {
+        "label": "NgRx docs: Events plugin, eventGroup / withReducer / withEventHandlers / injectDispatch (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/signals/signal-store/events.md"
+      }
+    ]
+  },
+  {
+    "id": "N6",
+    "library": "NgRx",
+    "path": "ngrx-effects-login",
+    "title": "NgRx Effects: login, then navigate on success",
+    "description": "Classic Store and Effects, registered with provideEffects() on the route. The click dispatches Login; login$ exhaustMaps a request to /api/slow (300 ms) and maps it to Login Success; the non-dispatching loginSuccess$ effect navigates to the return URL.",
+    "links": [
+      {
+        "label": "NgRx docs: the login$ effect (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/effects/index.md"
+      },
+      {
+        "label": "NgRx docs: non-dispatching effects “to log or navigate” (source)",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/www/src/app/pages/guide/effects/lifecycle.md"
+      },
+      {
+        "label": "NgRx example app: AuthEffects login$ and loginSuccess$ navigate",
+        "url": "https://github.com/ngrx/platform/blob/main/projects/example-app/src/app/auth/effects/auth.effects.ts"
+      }
+    ]
+  },
+  {
+    "id": "X1",
+    "library": "NGXS",
+    "path": "ngxs-navigate",
+    "title": "NGXS: dispatch the router plugin’s Navigate",
+    "description": "The control. The click handler calls store.dispatch(new Navigate([...])) from @ngxs/router-plugin; the plugin’s action handler calls router.navigate() synchronously.",
+    "links": [
+      {
+        "label": "NGXS docs: Router plugin, new Navigate([...])",
+        "url": "https://www.ngxs.io/plugins/router"
+      }
+    ]
+  },
+  {
+    "id": "X2",
+    "library": "NGXS",
+    "path": "ngxs-action-http-navigate",
+    "title": "NGXS: async action handler → HTTP → ctx.dispatch(Navigate)",
+    "description": "The click dispatches SubmitOrder. Its @Action handler returns http.get(/api/slow, 300 ms).pipe(tap(patchState), mergeMap(() => ctx.dispatch(new Navigate([...])))), so the navigation is an action dispatched from inside another action’s HTTP response.",
+    "links": [
+      {
+        "label": "NGXS docs: State, async actions and dispatching actions from actions",
+        "url": "https://www.ngxs.io/concepts/state"
+      },
+      {
+        "label": "NGXS docs: Actions life cycle, mergeMap to ctx.dispatch()",
+        "url": "https://www.ngxs.io/concepts/actions/actions-life-cycle"
+      },
+      {
+        "label": "NGXS docs: Router plugin, new Navigate([...])",
+        "url": "https://www.ngxs.io/plugins/router"
+      }
+    ]
+  },
+  {
+    "id": "X3",
+    "library": "NGXS",
+    "path": "ngxs-dispatch-subscribe",
+    "title": "NGXS: store.dispatch(...).subscribe(() => navigate)",
+    "description": "The click dispatches SaveDraft, whose handler is async and awaits firstValueFrom(http.get(/api/slow, 300 ms)). The component subscribes to the Observable dispatch() returns, which NGXS completes when the handler’s Promise resolves, and calls router.navigate() there.",
+    "links": [
+      {
+        "label": "NGXS docs: Actions life cycle, \"fire and wait\" with dispatch().subscribe()",
+        "url": "https://www.ngxs.io/concepts/actions/actions-life-cycle"
+      },
+      {
+        "label": "NGXS docs: State, async actions returning a Promise",
+        "url": "https://www.ngxs.io/concepts/state"
+      },
+      {
+        "label": "NGXS docs: Component events, dispatch(...).subscribe() in a click handler",
+        "url": "https://www.ngxs.io/recipes/component-events-from-ngxs"
+      }
+    ]
+  },
+  {
+    "id": "X4",
+    "library": "NGXS",
+    "path": "ngxs-action-successful",
+    "title": "NGXS: a root Actions listener navigates on ofActionSuccessful",
+    "description": "The click only dispatches PlaceOrder, whose handler requests /api/slow (300 ms). A root service created by an environment initializer at app start listens with actions$.pipe(ofActionSuccessful(PlaceOrder)) and calls router.navigateByUrl() when the handler completes. The listener’s subscription is older than the click; the emission comes from the click’s HTTP response.",
+    "links": [
+      {
+        "label": "NGXS docs: Actions stream, a root RouteHandler and ofActionSuccessful",
+        "url": "https://www.ngxs.io/concepts/actions/actions-stream"
+      },
+      {
+        "label": "NGXS docs: Authentication recipe, navigate from the Actions stream",
+        "url": "https://www.ngxs.io/recipes/authentication"
+      }
+    ]
+  },
+  {
+    "id": "X5",
+    "library": "NGXS",
+    "path": "ngxs-search-debounced",
+    "title": "NGXS: debounced search action → Navigate to ?q=",
+    "description": "Each keystroke dispatches a handler-less SearchOperators action. The component listens with actions$.pipe(ofActionDispatched(SearchOperators), map, debounceTime(300)) and dispatches Navigate([], { q }) from the router plugin. The results render from the URL. Same RxJS timer mechanism as 6a, behind the NGXS Actions stream.",
+    "instructions": "Type a few letters quickly. A soft navigation should follow when you stop typing.",
+    "links": [
+      {
+        "label": "NGXS docs: Debouncing actions recipe",
+        "url": "https://www.ngxs.io/recipes/debouncing-actions"
+      },
+      {
+        "label": "NGXS docs: Router plugin, new Navigate([...])",
+        "url": "https://www.ngxs.io/plugins/router"
+      }
+    ],
+    "test": {
+      "kind": "search",
+      "perKey": false
+    }
+  },
+  {
+    "id": "R1",
+    "library": "RxAngular",
+    "path": "rx-angular-actions-effects",
+    "title": "RxAngular: rxActions channel → rxEffects navigates",
+    "description": "The control. The click dispatches a declared rxActions channel (actions.go(page)); rxEffects registers actions.go$ with a side effect that calls router.navigate(). All synchronous in the click.",
+    "links": [
+      {
+        "label": "RxAngular docs: How to manage actions (rxActions)",
+        "url": "https://www.rx-angular.io/docs/packages/state/how-to/manage-actions"
+      },
+      {
+        "label": "RxAngular docs: rxEffects register(source$, sideEffect)",
+        "url": "https://www.rx-angular.io/docs/packages/state/reference/rx-effects"
+      },
+      {
+        "label": "RxAngular docs: reactive discipline, navigation as an rxEffects side effect",
+        "url": "https://www.rx-angular.io/docs/concepts/rxstate-discipline-and-effects"
+      }
+    ]
+  },
+  {
+    "id": "R2",
+    "library": "RxAngular",
+    "path": "rx-angular-actions-http",
+    "title": "RxAngular: rxActions on-binder with exhaustMap(HTTP) → navigate",
+    "description": "The click dispatches actions.save(page). The on<Key> binder actions.onSave(save$ => save$.pipe(exhaustMap(() => http.get(/api/slow, 300 ms))), sideEffect) calls router.navigate() when the response arrives, like the docs’ login example.",
+    "links": [
+      {
+        "label": "RxAngular docs: How to manage actions, the on shorthand with exhaustMap",
+        "url": "https://www.rx-angular.io/docs/packages/state/how-to/manage-actions"
+      },
+      {
+        "label": "RxAngular docs: rxActions reference, onKey binder",
+        "url": "https://www.rx-angular.io/docs/packages/state/reference/rx-actions"
+      }
+    ]
+  },
+  {
+    "id": "R3",
+    "library": "RxAngular",
+    "path": "rx-angular-connect-http",
+    "title": "RxAngular: rxState connects an HTTP source → state drives navigation",
+    "description": "The click dispatches actions.load(page). rxState() connects load$.pipe(switchMap(() => http.get(/api/slow, 300 ms))) into the `order` key, and rxEffects registers state.select('order') with a side effect that calls router.navigate(). The navigation reacts to the state change on RxState’s default queueScheduler.",
+    "links": [
+      {
+        "label": "RxAngular docs: Get started with rxState, connect an HTTP source",
+        "url": "https://www.rx-angular.io/docs/packages/state/how-to/getting-started"
+      },
+      {
+        "label": "RxAngular docs: rxState reference, connect and select",
+        "url": "https://www.rx-angular.io/docs/packages/state/reference/rx-state"
+      },
+      {
+        "label": "RxAngular docs: RxState configuration, default queueScheduler",
+        "url": "https://www.rx-angular.io/docs/packages/state/reference/rx-state-config"
+      }
+    ]
+  },
+  {
+    "id": "R4",
+    "library": "RxAngular",
+    "path": "rx-angular-connect-poll",
+    "title": "RxAngular: rxState connects a poll that was already running",
+    "description": "rxState() connects interval(1000) from the moment the scenario renders. The click only connects a pending payment into state; a later tick reads it with withLatestFrom(select('pending')), checks /api/status and writes `confirmed`, and an rxEffects effect calls router.navigate(). The component-scoped counterpart of 5b and 5d.",
+    "links": [
+      {
+        "label": "RxAngular docs: RxState class, connect('timer', interval(250))",
+        "url": "https://www.rx-angular.io/docs/packages/state/reference/rx-state-class"
+      },
+      {
+        "label": "RxAngular docs: How to manage side effects, register(interval(2000), refresh)",
+        "url": "https://www.rx-angular.io/docs/packages/state/how-to/manage-effects"
+      },
+      {
+        "label": "RxAngular docs: rxEffects is the tool for polling",
+        "url": "https://www.rx-angular.io/docs/packages/state/reference/rx-effects"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "timeoutMs": 6000
+    }
+  },
+  {
+    "id": "T1",
+    "library": "TanStack Query",
+    "path": "tanstack-mutate",
+    "title": "TanStack Query: mutate() with onSuccess → navigate",
+    "description": "The control. The click calls mutation.mutate(undefined, { onSuccess }) on an injectMutation that POSTs an order (300 ms); onSuccess calls router.navigate(). Query Core calls it from the mutation's promise chain once the POST resolves.",
+    "links": [
+      {
+        "label": "TanStack Query Angular docs: mutations, mutate() callbacks and mutateAsync",
+        "url": "https://tanstack.com/query/latest/docs/framework/angular/guides/mutations"
+      }
+    ]
+  },
+  {
+    "id": "T2",
+    "library": "TanStack Query",
+    "path": "tanstack-mutate-async",
+    "title": "TanStack Query: await mutateAsync() with an invalidating onSuccess",
+    "description": "The page lists orders with injectQuery(['orders']). The mutation's onSuccess returns queryClient.invalidateQueries(['orders']), so the mutation stays pending until the list has refetched; the click handler awaits mutateAsync() and then navigates. The order count repaints before the URL changes.",
+    "links": [
+      {
+        "label": "TanStack Query Angular docs: mutations, mutate() callbacks and mutateAsync",
+        "url": "https://tanstack.com/query/latest/docs/framework/angular/guides/mutations"
+      },
+      {
+        "label": "TanStack Query Angular docs: invalidations from mutations",
+        "url": "https://tanstack.com/query/latest/docs/framework/angular/guides/invalidations-from-mutations"
+      }
+    ]
+  },
+  {
+    "id": "T3",
+    "library": "TanStack Query",
+    "path": "tanstack-poll-enabled",
+    "title": "TanStack Query: a poll the click enables",
+    "description": "The click starts a job (injectMutation) and puts its id in a signal. The job query's key and `enabled` read that signal, so it starts polling every 500 ms, with a refetchInterval function that returns false once the job is complete (1.5 s). An effect() navigates when the query's data says complete.",
+    "links": [
+      {
+        "label": "TanStack Query Angular docs: polling with refetchInterval",
+        "url": "https://tanstack.com/query/latest/docs/framework/angular/guides/polling"
+      },
+      {
+        "label": "TanStack Query Angular docs: dependent queries with enabled",
+        "url": "https://tanstack.com/query/latest/docs/framework/angular/guides/dependent-queries"
+      },
+      {
+        "label": "TanStack Query Angular docs: lazy queries, enabled from a signal",
+        "url": "https://tanstack.com/query/latest/docs/framework/angular/guides/disabling-queries"
+      },
+      {
+        "label": "TanStack Query Angular docs: mutations, mutate() callbacks and mutateAsync",
+        "url": "https://tanstack.com/query/latest/docs/framework/angular/guides/mutations"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "timeoutMs": 6000
+    }
+  },
+  {
+    "id": "T4a",
+    "library": "TanStack Query",
+    "path": "tanstack-poll-running",
+    "title": "TanStack Query: a poll that was already running",
+    "description": "The page polls the job list (injectQuery(['jobs']), refetchInterval 1000) from the moment it renders. The click only starts a job with injectMutation and records its id; an effect() navigates once a later poll shows the job complete. Nothing the click does touches the polling query.",
+    "links": [
+      {
+        "label": "TanStack Query Angular docs: polling with refetchInterval",
+        "url": "https://tanstack.com/query/latest/docs/framework/angular/guides/polling"
+      },
+      {
+        "label": "TanStack Query Angular docs: mutations, mutate() callbacks and mutateAsync",
+        "url": "https://tanstack.com/query/latest/docs/framework/angular/guides/mutations"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "timeoutMs": 6000
+    }
+  },
+  {
+    "id": "T4b",
+    "library": "TanStack Query",
+    "path": "tanstack-poll-running-invalidate",
+    "title": "TanStack Query: a running poll the mutation invalidates",
+    "description": "As T4a, but the mutation's onSuccess also calls queryClient.invalidateQueries(['jobs']), as in the auto-refetching example. Query Core clears and recreates the observer's refetchInterval timer on every query update, so the invalidation restarts the interval from the click's async work; the poll that finds the job complete runs on that new interval.",
+    "links": [
+      {
+        "label": "TanStack Query Angular example: auto-refetching (refetchInterval + mutation + invalidateQueries)",
+        "url": "https://github.com/TanStack/query/blob/main/examples/angular/auto-refetching/src/app/components/auto-refetching.component.ts"
+      },
+      {
+        "label": "TanStack Query Angular docs: invalidations from mutations",
+        "url": "https://tanstack.com/query/latest/docs/framework/angular/guides/invalidations-from-mutations"
+      },
+      {
+        "label": "TanStack Query Angular docs: polling with refetchInterval",
+        "url": "https://tanstack.com/query/latest/docs/framework/angular/guides/polling"
+      },
+      {
+        "label": "Query Core source: onQueryUpdate() recreates the refetchInterval timer",
+        "url": "https://github.com/TanStack/query/blob/main/packages/query-core/src/queryObserver.ts"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "timeoutMs": 6000
+    }
+  },
+  {
+    "id": "G1",
+    "library": "Apollo Angular",
+    "path": "apollo-mutate",
+    "title": "Apollo Angular: mutate() → navigate",
+    "description": "The control. The click calls apollo.mutate({ mutation: PlaceOrder }) against a small /graphql endpoint that answers after 300 ms, and the subscribe callback calls router.navigate().",
+    "links": [
+      {
+        "label": "Apollo Angular docs: calling mutations with apollo.mutate().subscribe()",
+        "url": "https://the-guild.dev/graphql/apollo-angular/docs/data/mutations"
+      }
+    ]
+  },
+  {
+    "id": "G2",
+    "library": "Apollo Angular",
+    "path": "apollo-mutate-refetch-queries",
+    "title": "Apollo Angular: mutate() with refetchQueries, then navigate",
+    "description": "The page watches the Orders query. The click runs PlaceOrder with refetchQueries: ['Orders'] and awaitRefetchQueries: true, so the mutation's Observable emits only after the list has refetched; the subscribe callback navigates. The order count repaints before the URL changes.",
+    "links": [
+      {
+        "label": "Apollo Angular docs: calling mutations with apollo.mutate().subscribe()",
+        "url": "https://the-guild.dev/graphql/apollo-angular/docs/data/mutations"
+      },
+      {
+        "label": "Apollo Client docs: refetching queries after a mutation (refetchQueries)",
+        "url": "https://www.apollographql.com/docs/react/data/mutations"
+      },
+      {
+        "label": "Apollo Client docs: refetchQueries and awaitRefetchQueries",
+        "url": "https://www.apollographql.com/docs/react/data/refetching"
+      }
+    ]
+  },
+  {
+    "id": "G3",
+    "library": "Apollo Angular",
+    "path": "apollo-start-polling",
+    "title": "Apollo Angular: startPolling() after the click",
+    "description": "The page watches the Jobs query, fetched once on render. The click runs the StartJob mutation; its callback calls queryRef.startPolling(500). The valueChanges subscriber navigates (and stops polling) once a poll shows the job COMPLETE, 1.5 s later.",
+    "links": [
+      {
+        "label": "Apollo Angular docs: watchQuery, pollInterval, startPolling and refetch",
+        "url": "https://the-guild.dev/graphql/apollo-angular/docs/data/queries"
+      },
+      {
+        "label": "Apollo Angular docs: calling mutations with apollo.mutate().subscribe()",
+        "url": "https://the-guild.dev/graphql/apollo-angular/docs/data/mutations"
+      },
+      {
+        "label": "Apollo Client source: ObservableQuery.updatePolling(), a setTimeout chain",
+        "url": "https://github.com/apollographql/apollo-client/blob/main/src/core/ObservableQuery.ts"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "timeoutMs": 6000
+    }
+  },
+  {
+    "id": "G4",
+    "library": "Apollo Angular",
+    "path": "apollo-poll-interval",
+    "title": "Apollo Angular: a pollInterval query that was already polling",
+    "description": "The page's Jobs query has pollInterval: 500 and has polled since the page rendered. The click only runs the StartJob mutation and records the job; the valueChanges subscriber navigates once a later poll shows it COMPLETE. Apollo Client schedules each poll from the previous one's settled fetch, so the chain started before the click.",
+    "links": [
+      {
+        "label": "Apollo Angular docs: watchQuery, pollInterval, startPolling and refetch",
+        "url": "https://the-guild.dev/graphql/apollo-angular/docs/data/queries"
+      },
+      {
+        "label": "Apollo Angular docs: calling mutations with apollo.mutate().subscribe()",
+        "url": "https://the-guild.dev/graphql/apollo-angular/docs/data/mutations"
+      },
+      {
+        "label": "Apollo Client source: ObservableQuery.updatePolling(), a setTimeout chain",
+        "url": "https://github.com/apollographql/apollo-client/blob/main/src/core/ObservableQuery.ts"
+      }
+    ],
+    "test": {
+      "kind": "pages",
+      "timeoutMs": 6000
+    }
+  }
+]

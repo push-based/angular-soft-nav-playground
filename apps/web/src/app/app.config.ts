@@ -11,6 +11,7 @@ import { provideClientHydration, withEventReplay } from '@angular/platform-brows
 import { provideRouter } from '@angular/router';
 import { provideEffects } from '@ngrx/effects';
 import { provideState, provideStore } from '@ngrx/store';
+import { changeDetectionProviders, routerFeatures } from '../variant';
 import { routes } from './app.routes';
 import { providers as routerProviders } from './scenarios/lib-router/providers';
 import { providers as timingProviders } from './scenarios/lib-timing/providers';
@@ -29,7 +30,9 @@ import { paymentEffects, paymentFeature } from './scenarios/polling-ngrx/payment
 export const appConfig: ApplicationConfig = {
   providers: [
     provideBrowserGlobalErrorListeners(),
-    provideRouter(routes),
+    // Zoneless or zone.js, and router features, per build variant (src/variant.ts).
+    ...changeDetectionProviders,
+    provideRouter(routes, ...routerFeatures),
     // The HTTP scenarios call /api/slow with the fetch backend. XHR is a variant still to test.
     provideHttpClient(withFetch()),
     // The browser takes over the server-rendered DOM instead of rendering it again, and replays

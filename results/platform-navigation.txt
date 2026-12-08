@@ -1,0 +1,722 @@
+Chrome 158.0.8127.108 · http://localhost:4343 · platform-navigation
+
+0 router-link  4/4
+  ✅ click b                /scenarios/router-link/b ← click nav-b, URL +3 ms, paint +47 ms
+  ✅ click c                /scenarios/router-link/c ← click nav-c, URL +2 ms, paint +15 ms
+  ✅ click a                /scenarios/router-link/a ← click nav-a, URL +2 ms, paint +15 ms
+  ✅ click b                /scenarios/router-link/b ← click nav-b, URL +2 ms, paint +17 ms
+1 lazy-route  4/4
+  ✅ click b                /scenarios/lazy-route/b ← click nav-b, URL +40 ms, paint +41 ms
+  ✅ click c                /scenarios/lazy-route/c ← click nav-c, URL +16 ms, paint +32 ms
+  ✅ click a                /scenarios/lazy-route/a ← click nav-a, URL +2 ms, paint +14 ms
+  ✅ click b                /scenarios/lazy-route/b ← click nav-b, URL +2 ms, paint +16 ms
+2 navigate-call  4/4
+  ✅ click b                /scenarios/navigate-call/b ← click nav-b, URL +3 ms, paint +51 ms
+  ✅ click c                /scenarios/navigate-call/c ← click nav-c, URL +2 ms, paint +13 ms
+  ✅ click a                /scenarios/navigate-call/a ← click nav-a, URL +2 ms, paint +15 ms
+  ✅ click b                /scenarios/navigate-call/b ← click nav-b, URL +2 ms, paint +12 ms
+3 http-then-navigate  4/4
+  ✅ click b                /scenarios/http-then-navigate/b ← click nav-b, URL +307 ms, paint +310 ms
+  ✅ click c                /scenarios/http-then-navigate/c ← click nav-c, URL +306 ms, paint +330 ms
+  ✅ click a                /scenarios/http-then-navigate/a ← click nav-a, URL +306 ms, paint +316 ms
+  ✅ click b                /scenarios/http-then-navigate/b ← click nav-b, URL +306 ms, paint +314 ms
+4a guard  4/4
+  ✅ click b                /scenarios/guard/b ← click nav-b, URL +307 ms, paint +309 ms
+  ✅ click c                /scenarios/guard/c ← click nav-c, URL +306 ms, paint +312 ms
+  ✅ click a                /scenarios/guard/a ← click nav-a, URL +306 ms, paint +316 ms
+  ✅ click b                /scenarios/guard/b ← click nav-b, URL +306 ms, paint +315 ms
+4b resolver  4/4
+  ✅ click b                /scenarios/resolver/b ← click nav-b, URL +308 ms, paint +311 ms
+  ✅ click c                /scenarios/resolver/c ← click nav-c, URL +306 ms, paint +313 ms
+  ✅ click a                /scenarios/resolver/a ← click nav-a, URL +306 ms, paint +315 ms
+  ✅ click b                /scenarios/resolver/b ← click nav-b, URL +306 ms, paint +312 ms
+5a polling-click  4/4
+  ✅ click b                /scenarios/polling-click/b ← click nav-b, URL +1520 ms, paint +1531 ms
+  ✅ click c                /scenarios/polling-click/c ← click nav-c, URL +1519 ms, paint +1529 ms
+  ✅ click a                /scenarios/polling-click/a ← click nav-a, URL +1507 ms, paint +1520 ms
+  ✅ click b                /scenarios/polling-click/b ← click nav-b, URL +1520 ms, paint +1531 ms
+5b polling-background  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/polling-background/b, expected /scenarios/polling-background/b)
+  ❌ click c                nothing reported (navigated to /scenarios/polling-background/c, expected /scenarios/polling-background/c)
+  ❌ click a                nothing reported (navigated to /scenarios/polling-background/a, expected /scenarios/polling-background/a)
+  ❌ click b                nothing reported (navigated to /scenarios/polling-background/b, expected /scenarios/polling-background/b)
+5c polling-click-ngrx  4/4
+  ✅ click b                /scenarios/polling-click-ngrx/b ← click nav-b, URL +1520 ms, paint +1529 ms
+  ✅ click c                /scenarios/polling-click-ngrx/c ← click nav-c, URL +1518 ms, paint +1531 ms
+  ✅ click a                /scenarios/polling-click-ngrx/a ← click nav-a, URL +1515 ms, paint +1544 ms
+  ✅ click b                /scenarios/polling-click-ngrx/b ← click nav-b, URL +1520 ms, paint +1531 ms
+5d polling-background-ngrx  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/polling-background-ngrx/b, expected /scenarios/polling-background-ngrx/b)
+  ❌ click c                nothing reported (navigated to /scenarios/polling-background-ngrx/c, expected /scenarios/polling-background-ngrx/c)
+  ❌ click a                nothing reported (navigated to /scenarios/polling-background-ngrx/a, expected /scenarios/polling-background-ngrx/a)
+  ❌ click b                nothing reported (navigated to /scenarios/polling-background-ngrx/b, expected /scenarios/polling-background-ngrx/b)
+6a search-debounced  0/2
+  ⚠️  type "swi"             /scenarios/search-debounced?q=swi ← key "s", URL +471 ms, paint +2 ms (paint before URL change)
+  ⚠️  select all, type "ti"  /scenarios/search-debounced?q=ti ← key "t", URL +388 ms, paint +9 ms (paint before URL change)
+6b search-every-key  0/2
+  ⚠️  type "swi"             /scenarios/search-every-key?q=s ← key "s", URL +2 ms, paint +12 ms
+  ⚠️  select all, type "ti"  /scenarios/search-every-key?q=t ← key "t", URL +2 ms, paint +14 ms
+7a render-raf  4/4
+  ✅ click b                /scenarios/render-raf/b ← click nav-b, URL +3 ms, paint +47 ms
+  ✅ click c                /scenarios/render-raf/c ← click nav-c, URL +2 ms, paint +30 ms
+  ✅ click a                /scenarios/render-raf/a ← click nav-a, URL +2 ms, paint +32 ms
+  ✅ click b                /scenarios/render-raf/b ← click nav-b, URL +2 ms, paint +31 ms
+7b render-rx-let  4/4
+  ✅ click b                /scenarios/render-rx-let/b ← click nav-b, URL +3 ms, paint +53 ms
+  ✅ click c                /scenarios/render-rx-let/c ← click nav-c, URL +2 ms, paint +32 ms
+  ✅ click a                /scenarios/render-rx-let/a ← click nav-a, URL +2 ms, paint +27 ms
+  ✅ click b                /scenarios/render-rx-let/b ← click nav-b, URL +2 ms, paint +28 ms
+7c render-rx-let-busy  4/4
+  ✅ click b                /scenarios/render-rx-let-busy/b ← click nav-b, URL +11 ms, paint +72 ms
+  ✅ click c                /scenarios/render-rx-let-busy/c ← click nav-c, URL +2 ms, paint +30 ms
+  ✅ click a                /scenarios/render-rx-let-busy/a ← click nav-a, URL +2 ms, paint +24 ms
+  ✅ click b                /scenarios/render-rx-let-busy/b ← click nav-b, URL +2 ms, paint +28 ms
+RT1 router-navigate-by-url  4/4
+  ✅ click b                /scenarios/router-navigate-by-url/b ← click nav-b, URL +3 ms, paint +68 ms
+  ✅ click c                /scenarios/router-navigate-by-url/c ← click nav-c, URL +2 ms, paint +13 ms
+  ✅ click a                /scenarios/router-navigate-by-url/a ← click nav-a, URL +2 ms, paint +15 ms
+  ✅ click b                /scenarios/router-navigate-by-url/b ← click nav-b, URL +2 ms, paint +13 ms
+RT2 router-link-button  4/4
+  ✅ click b                /scenarios/router-link-button/b ← click nav-b, URL +3 ms, paint +60 ms
+  ✅ click c                /scenarios/router-link-button/c ← click nav-c, URL +2 ms, paint +4 ms
+  ✅ click a                /scenarios/router-link-button/a ← click nav-a, URL +2 ms, paint +6 ms
+  ✅ click b                /scenarios/router-link-button/b ← click nav-b, URL +2 ms, paint +13 ms
+RT3 router-link-keyboard  4/4
+  ✅ press Enter            /scenarios/router-link-keyboard/b ← key "Enter", URL +3 ms, paint +13 ms
+  ✅ press Enter            /scenarios/router-link-keyboard/c ← key "Enter", URL +2 ms, paint +3 ms
+  ✅ press Enter            /scenarios/router-link-keyboard/a ← key "Enter", URL +2 ms, paint +9 ms
+  ✅ press Enter            /scenarios/router-link-keyboard/b ← key "Enter", URL +2 ms, paint +13 ms
+RT4a router-query-tabs  4/4
+  ✅ click b                /scenarios/router-query-tabs?tab=b ← click nav-b, URL +3 ms, paint +13 ms
+  ✅ click c                /scenarios/router-query-tabs?tab=c ← click nav-c, URL +2 ms, paint +13 ms
+  ✅ click a                /scenarios/router-query-tabs?tab=a ← click nav-a, URL +2 ms, paint +11 ms
+  ✅ click b                /scenarios/router-query-tabs?tab=b ← click nav-b, URL +2 ms, paint +14 ms
+RT4b router-query-tabs-merge  4/4
+  ✅ click b                /scenarios/router-query-tabs-merge?tab=b&view=list ← click nav-b, URL +3 ms, paint +13 ms
+  ✅ click c                /scenarios/router-query-tabs-merge?tab=c&view=list ← click nav-c, URL +2 ms, paint +16 ms
+  ✅ click a                /scenarios/router-query-tabs-merge?tab=a&view=list ← click nav-a, URL +2 ms, paint +12 ms
+  ✅ click b                /scenarios/router-query-tabs-merge?tab=b&view=list ← click nav-b, URL +2 ms, paint +15 ms
+RT5 router-fragment  4/4
+  ✅ click b                /scenarios/router-fragment#b ← click nav-b, URL +2 ms, paint +14 ms
+  ✅ click c                /scenarios/router-fragment#c ← click nav-c, URL +2 ms, paint +15 ms
+  ✅ click a                /scenarios/router-fragment#a ← click nav-a, URL +2 ms, paint +5 ms
+  ✅ click b                /scenarios/router-fragment#b ← click nav-b, URL +2 ms, paint +6 ms
+RT6a router-param-reuse  4/4
+  ✅ click b                /scenarios/router-param-reuse/b ← click nav-b, URL +3 ms, paint +4 ms
+  ✅ click c                /scenarios/router-param-reuse/c ← click nav-c, URL +2 ms, paint +14 ms
+  ✅ click a                /scenarios/router-param-reuse/a ← click nav-a, URL +2 ms, paint +16 ms
+  ✅ click b                /scenarios/router-param-reuse/b ← click nav-b, URL +2 ms, paint +15 ms
+RT6b router-param-reuse-http  4/4
+  ✅ click b                /scenarios/router-param-reuse-http/b ← click nav-b, URL +3 ms, paint +308 ms
+  ✅ click c                /scenarios/router-param-reuse-http/c ← click nav-c, URL +2 ms, paint +305 ms
+  ✅ click a                /scenarios/router-param-reuse-http/a ← click nav-a, URL +2 ms, paint +308 ms
+  ✅ click b                /scenarios/router-param-reuse-http/b ← click nav-b, URL +2 ms, paint +312 ms
+RT7a router-loading-text  4/4
+  ✅ click b                /scenarios/router-loading-text/b ← click nav-b, URL +3 ms, paint +44 ms
+  ✅ click c                /scenarios/router-loading-text/c ← click nav-c, URL +2 ms, paint +14 ms
+  ✅ click a                /scenarios/router-loading-text/a ← click nav-a, URL +2 ms, paint +14 ms
+  ✅ click b                /scenarios/router-loading-text/b ← click nav-b, URL +2 ms, paint +15 ms
+RT7b router-loading-skeleton  4/4
+  ✅ click b                /scenarios/router-loading-skeleton/b ← click nav-b, URL +3 ms, paint +564 ms
+  ✅ click c                /scenarios/router-loading-skeleton/c ← click nav-c, URL +2 ms, paint +510 ms
+  ✅ click a                /scenarios/router-loading-skeleton/a ← click nav-a, URL +2 ms, paint +519 ms
+  ✅ click b                /scenarios/router-loading-skeleton/b ← click nav-b, URL +2 ms, paint +522 ms
+RT7c router-loading-skeleton-active  4/4
+  ✅ click b                /scenarios/router-loading-skeleton-active/b ← click nav-b, URL +3 ms, paint +79 ms
+  ✅ click c                /scenarios/router-loading-skeleton-active/c ← click nav-c, URL +2 ms, paint +44 ms
+  ✅ click a                /scenarios/router-loading-skeleton-active/a ← click nav-a, URL +2 ms, paint +32 ms
+  ✅ click b                /scenarios/router-loading-skeleton-active/b ← click nav-b, URL +2 ms, paint +30 ms
+RT8 router-named-outlet  4/4
+  ✅ click panel-b          /scenarios/router-named-outlet/(panel:b) ← click panel-b, URL +3 ms, paint +69 ms
+  ✅ click panel-c          /scenarios/router-named-outlet/(panel:c) ← click panel-c, URL +2 ms, paint +14 ms
+  ✅ click panel-a          /scenarios/router-named-outlet/(panel:a) ← click panel-a, URL +2 ms, paint +12 ms
+  ✅ click panel-b          /scenarios/router-named-outlet/(panel:b) ← click panel-b, URL +2 ms, paint +10 ms
+RT9a router-redirect  4/4
+  ✅ click b                /scenarios/router-redirect/b ← click nav-b, URL +4 ms, paint +45 ms
+  ✅ click c                /scenarios/router-redirect/c ← click nav-c, URL +2 ms, paint +14 ms
+  ✅ click a                /scenarios/router-redirect/a ← click nav-a, URL +2 ms, paint +17 ms
+  ✅ click b                /scenarios/router-redirect/b ← click nav-b, URL +2 ms, paint +13 ms
+RT9b router-redirect-fn  4/4
+  ✅ click b                /scenarios/router-redirect-fn/b ← click nav-b, URL +5 ms, paint +275 ms
+  ✅ click c                /scenarios/router-redirect-fn/c ← click nav-c, URL +2 ms, paint +14 ms
+  ✅ click a                /scenarios/router-redirect-fn/a ← click nav-a, URL +2 ms, paint +14 ms
+  ✅ click b                /scenarios/router-redirect-fn/b ← click nav-b, URL +2 ms, paint +14 ms
+RT10 router-load-children-can-match  4/4
+  ✅ click b                /scenarios/router-load-children-can-match/b ← click nav-b, URL +307 ms, paint +313 ms
+  ✅ click c                /scenarios/router-load-children-can-match/c ← click nav-c, URL +306 ms, paint +314 ms
+  ✅ click a                /scenarios/router-load-children-can-match/a ← click nav-a, URL +305 ms, paint +316 ms
+  ✅ click b                /scenarios/router-load-children-can-match/b ← click nav-b, URL +306 ms, paint +313 ms
+RT11a router-location-go  4/4
+  ✅ click b                /scenarios/router-location-go/b ← click nav-b, URL +3 ms, paint +13 ms
+  ✅ click c                /scenarios/router-location-go/c ← click nav-c, URL +2 ms, paint +16 ms
+  ✅ click a                /scenarios/router-location-go/a ← click nav-a, URL +2 ms, paint +14 ms
+  ✅ click b                /scenarios/router-location-go/b ← click nav-b, URL +2 ms, paint +13 ms
+RT11b router-location-replace-state  4/4
+  ✅ click b                /scenarios/router-location-replace-state/b ← click nav-b, URL +3 ms, paint +14 ms
+  ✅ click c                /scenarios/router-location-replace-state/c ← click nav-c, URL +2 ms, paint +14 ms
+  ✅ click a                /scenarios/router-location-replace-state/a ← click nav-a, URL +2 ms, paint +11 ms
+  ✅ click b                /scenarios/router-location-replace-state/b ← click nav-b, URL +4 ms, paint +12 ms
+RT11c router-history-push-state  4/4
+  ✅ click b                /scenarios/router-history-push-state/b ← click nav-b, URL +3 ms, paint +14 ms
+  ✅ click c                /scenarios/router-history-push-state/c ← click nav-c, URL +2 ms, paint +14 ms
+  ✅ click a                /scenarios/router-history-push-state/a ← click nav-a, URL +2 ms, paint +15 ms
+  ✅ click b                /scenarios/router-history-push-state/b ← click nav-b, URL +2 ms, paint +15 ms
+RT12 router-replace-url  4/4
+  ✅ click b                /scenarios/router-replace-url/b ← click nav-b, URL +3 ms, paint +46 ms
+  ✅ click c                /scenarios/router-replace-url/c ← click nav-c, URL +2 ms, paint +15 ms
+  ✅ click a                /scenarios/router-replace-url/a ← click nav-a, URL +2 ms, paint +11 ms
+  ✅ click b                /scenarios/router-replace-url/b ← click nav-b, URL +2 ms, paint +13 ms
+RT13 router-skip-location-change  4/4
+  ✅ click b                nothing reported, as expected for a control (at /scenarios/router-skip-location-change/a)
+  ✅ click c                nothing reported, as expected for a control (at /scenarios/router-skip-location-change/a)
+  ✅ click a                nothing reported, as expected for a control (at /scenarios/router-skip-location-change/a)
+  ✅ click b                nothing reported, as expected for a control (at /scenarios/router-skip-location-change/a)
+RT14 router-location-back  4/4
+  ✅ click nav-b            /scenarios/router-location-back/b ← click nav-b, URL +3 ms, paint +63 ms
+  ✅ click nav-c            /scenarios/router-location-back/c ← click nav-c, URL +2 ms, paint +14 ms
+  ✅ click back             /scenarios/router-location-back/b ← click back, URL +4 ms, paint +14 ms
+  ✅ click back             /scenarios/router-location-back/a ← click back, URL +4 ms, paint +13 ms
+RT15 router-browser-history  5/5
+  ✅ click nav-b            /scenarios/router-browser-history/b ← click nav-b, URL +3 ms, paint +44 ms
+  ✅ click nav-c            /scenarios/router-browser-history/c ← click nav-c, URL +2 ms, paint +14 ms
+  ✅ browser back           /scenarios/router-browser-history/b ← browser history (traverse), URL +2 ms, paint +3 ms
+  ✅ browser back           /scenarios/router-browser-history/a ← browser history (traverse), URL +2 ms, paint +2 ms
+  ✅ browser forward        /scenarios/router-browser-history/b ← browser history (traverse), URL +2 ms, paint +3 ms
+RT16a router-defer-immediate  4/4
+  ✅ click b                /scenarios/router-defer-immediate/b ← click nav-b, URL +3 ms, paint +73 ms
+  ✅ click c                /scenarios/router-defer-immediate/c ← click nav-c, URL +2 ms, paint +30 ms
+  ✅ click a                /scenarios/router-defer-immediate/a ← click nav-a, URL +2 ms, paint +21 ms
+  ✅ click b                /scenarios/router-defer-immediate/b ← click nav-b, URL +2 ms, paint +13 ms
+RT16b router-defer-idle  4/4
+  ✅ click b                /scenarios/router-defer-idle/b ← click nav-b, URL +3 ms, paint +80 ms
+  ✅ click c                /scenarios/router-defer-idle/c ← click nav-c, URL +2 ms, paint +33 ms
+  ✅ click a                /scenarios/router-defer-idle/a ← click nav-a, URL +2 ms, paint +25 ms
+  ✅ click b                /scenarios/router-defer-idle/b ← click nav-b, URL +2 ms, paint +26 ms
+RT17 router-can-deactivate-dialog  4/6
+  ✅ click b (dialog opens) nothing reported, as expected for a control (at /scenarios/router-can-deactivate-dialog/a)
+  ⚠️  click Leave            /scenarios/router-can-deactivate-dialog/b ← click nav-b (earlier step), URL +3899 ms, paint +3930 ms
+  ✅ click c (dialog opens) nothing reported, as expected for a control (at /scenarios/router-can-deactivate-dialog/b)
+  ✅ click Stay             nothing reported, as expected for a control (at /scenarios/router-can-deactivate-dialog/b)
+  ✅ click c (dialog opens) nothing reported, as expected for a control (at /scenarios/router-can-deactivate-dialog/b)
+  ⚠️  click Leave            /scenarios/router-can-deactivate-dialog/c ← click nav-c (earlier step), URL +3834 ms, paint +3866 ms
+F1 forms-reactive-submit  3/4
+  ⚠️  click b                /scenarios/forms-reactive-submit/b ← click nav-b, URL +308 ms, paint +32 ms (paint before URL change)
+  ✅ click c                /scenarios/forms-reactive-submit/c ← click nav-c, URL +306 ms, paint +317 ms
+  ✅ click a                /scenarios/forms-reactive-submit/a ← click nav-a, URL +306 ms, paint +315 ms
+  ✅ click b                /scenarios/forms-reactive-submit/b ← click nav-b, URL +306 ms, paint +315 ms
+F2 forms-reactive-enter  4/4
+  ✅ press Enter            /scenarios/forms-reactive-enter/b ← key "Enter", URL +309 ms, paint +312 ms
+  ✅ press Enter            /scenarios/forms-reactive-enter/c ← key "Enter", URL +306 ms, paint +321 ms
+  ✅ press Enter            /scenarios/forms-reactive-enter/a ← key "Enter", URL +306 ms, paint +320 ms
+  ✅ press Enter            /scenarios/forms-reactive-enter/b ← key "Enter", URL +305 ms, paint +314 ms
+F3 forms-value-changes-search  0/2
+  ⚠️  type "swi"             /scenarios/forms-value-changes-search?q=swi ← key "s", URL +470 ms, paint +2 ms (paint before URL change)
+  ⚠️  select all, type "ti"  /scenarios/forms-value-changes-search?q=ti ← key "t", URL +386 ms, paint +14 ms (paint before URL change)
+F4 forms-ng-model-search  0/2
+  ⚠️  type "swi"             /scenarios/forms-ng-model-search?q=s ← key "s", URL +3 ms, paint +20 ms
+  ⚠️  select all, type "ti"  /scenarios/forms-ng-model-search?q=t ← key "t", URL +2 ms, paint +11 ms
+F5 forms-radio-navigate  4/4
+  ✅ click b                /scenarios/forms-radio-navigate/b ← click nav-b, URL +3 ms, paint +50 ms
+  ✅ click c                /scenarios/forms-radio-navigate/c ← click nav-c, URL +2 ms, paint +13 ms
+  ✅ click a                /scenarios/forms-radio-navigate/a ← click nav-a, URL +2 ms, paint +12 ms
+  ✅ click b                /scenarios/forms-radio-navigate/b ← click nav-b, URL +2 ms, paint +17 ms
+P1 async-sync  4/4
+  ✅ click b                /scenarios/async-sync/b ← click nav-b, URL +4 ms, paint +52 ms
+  ✅ click c                /scenarios/async-sync/c ← click nav-c, URL +2 ms, paint +29 ms
+  ✅ click a                /scenarios/async-sync/a ← click nav-a, URL +2 ms, paint +17 ms
+  ✅ click b                /scenarios/async-sync/b ← click nav-b, URL +2 ms, paint +12 ms
+P2 async-queue-microtask  4/4
+  ✅ click b                /scenarios/async-queue-microtask/b ← click nav-b, URL +3 ms, paint +58 ms
+  ✅ click c                /scenarios/async-queue-microtask/c ← click nav-c, URL +2 ms, paint +16 ms
+  ✅ click a                /scenarios/async-queue-microtask/a ← click nav-a, URL +2 ms, paint +14 ms
+  ✅ click b                /scenarios/async-queue-microtask/b ← click nav-b, URL +2 ms, paint +14 ms
+P3 async-promise-then  4/4
+  ✅ click b                /scenarios/async-promise-then/b ← click nav-b, URL +3 ms, paint +40 ms
+  ✅ click c                /scenarios/async-promise-then/c ← click nav-c, URL +2 ms, paint +15 ms
+  ✅ click a                /scenarios/async-promise-then/a ← click nav-a, URL +2 ms, paint +15 ms
+  ✅ click b                /scenarios/async-promise-then/b ← click nav-b, URL +2 ms, paint +16 ms
+P4 async-await  4/4
+  ✅ click b                /scenarios/async-await/b ← click nav-b, URL +3 ms, paint +45 ms
+  ✅ click c                /scenarios/async-await/c ← click nav-c, URL +2 ms, paint +8 ms
+  ✅ click a                /scenarios/async-await/a ← click nav-a, URL +2 ms, paint +13 ms
+  ✅ click b                /scenarios/async-await/b ← click nav-b, URL +2 ms, paint +16 ms
+P5 async-mutation-observer  4/4
+  ✅ click b                /scenarios/async-mutation-observer/b ← click nav-b, URL +4 ms, paint +56 ms
+  ✅ click c                /scenarios/async-mutation-observer/c ← click nav-c, URL +2 ms, paint +13 ms
+  ✅ click a                /scenarios/async-mutation-observer/a ← click nav-a, URL +2 ms, paint +10 ms
+  ✅ click b                /scenarios/async-mutation-observer/b ← click nav-b, URL +2 ms, paint +15 ms
+P6 async-set-timeout-0  4/4
+  ✅ click b                /scenarios/async-set-timeout-0/b ← click nav-b, URL +18 ms, paint +32 ms
+  ✅ click c                /scenarios/async-set-timeout-0/c ← click nav-c, URL +17 ms, paint +32 ms
+  ✅ click a                /scenarios/async-set-timeout-0/a ← click nav-a, URL +16 ms, paint +32 ms
+  ✅ click b                /scenarios/async-set-timeout-0/b ← click nav-b, URL +16 ms, paint +33 ms
+P7 async-set-timeout-300  4/4
+  ✅ click b                /scenarios/async-set-timeout-300/b ← click nav-b, URL +304 ms, paint +315 ms
+  ✅ click c                /scenarios/async-set-timeout-300/c ← click nav-c, URL +303 ms, paint +314 ms
+  ✅ click a                /scenarios/async-set-timeout-300/a ← click nav-a, URL +303 ms, paint +314 ms
+  ✅ click b                /scenarios/async-set-timeout-300/b ← click nav-b, URL +303 ms, paint +315 ms
+P8 async-set-interval  4/4
+  ✅ click b                /scenarios/async-set-interval/b ← click nav-b, URL +104 ms, paint +115 ms
+  ✅ click c                /scenarios/async-set-interval/c ← click nav-c, URL +103 ms, paint +116 ms
+  ✅ click a                /scenarios/async-set-interval/a ← click nav-a, URL +103 ms, paint +116 ms
+  ✅ click b                /scenarios/async-set-interval/b ← click nav-b, URL +103 ms, paint +116 ms
+P9 async-raf  4/4
+  ✅ click b                /scenarios/async-raf/b ← click nav-b, URL +16 ms, paint +18 ms
+  ✅ click c                /scenarios/async-raf/c ← click nav-c, URL +17 ms, paint +18 ms
+  ✅ click a                /scenarios/async-raf/a ← click nav-a, URL +17 ms, paint +17 ms
+  ✅ click b                /scenarios/async-raf/b ← click nav-b, URL +17 ms, paint +17 ms
+P10 async-double-raf  4/4
+  ✅ click b                /scenarios/async-double-raf/b ← click nav-b, URL +26 ms, paint +27 ms
+  ✅ click c                /scenarios/async-double-raf/c ← click nav-c, URL +31 ms, paint +32 ms
+  ✅ click a                /scenarios/async-double-raf/a ← click nav-a, URL +34 ms, paint +34 ms
+  ✅ click b                /scenarios/async-double-raf/b ← click nav-b, URL +32 ms, paint +33 ms
+P11 async-idle-callback  4/4
+  ✅ click b                /scenarios/async-idle-callback/b ← click nav-b, URL +17 ms, paint +32 ms
+  ✅ click c                /scenarios/async-idle-callback/c ← click nav-c, URL +17 ms, paint +33 ms
+  ✅ click a                /scenarios/async-idle-callback/a ← click nav-a, URL +17 ms, paint +32 ms
+  ✅ click b                /scenarios/async-idle-callback/b ← click nav-b, URL +17 ms, paint +33 ms
+P12 async-message-channel  4/4
+  ✅ click b                /scenarios/async-message-channel/b ← click nav-b, URL +18 ms, paint +31 ms
+  ✅ click c                /scenarios/async-message-channel/c ← click nav-c, URL +17 ms, paint +32 ms
+  ✅ click a                /scenarios/async-message-channel/a ← click nav-a, URL +18 ms, paint +32 ms
+  ✅ click b                /scenarios/async-message-channel/b ← click nav-b, URL +16 ms, paint +31 ms
+P13 async-window-post-message  4/4
+  ✅ click b                /scenarios/async-window-post-message/b ← click nav-b, URL +17 ms, paint +32 ms
+  ✅ click c                /scenarios/async-window-post-message/c ← click nav-c, URL +18 ms, paint +33 ms
+  ✅ click a                /scenarios/async-window-post-message/a ← click nav-a, URL +18 ms, paint +34 ms
+  ✅ click b                /scenarios/async-window-post-message/b ← click nav-b, URL +17 ms, paint +31 ms
+P13b async-broadcast-channel  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/async-broadcast-channel/b, expected /scenarios/async-broadcast-channel/b)
+  ❌ click c                nothing reported (navigated to /scenarios/async-broadcast-channel/c, expected /scenarios/async-broadcast-channel/c)
+  ❌ click a                nothing reported (navigated to /scenarios/async-broadcast-channel/a, expected /scenarios/async-broadcast-channel/a)
+  ❌ click b                nothing reported (navigated to /scenarios/async-broadcast-channel/b, expected /scenarios/async-broadcast-channel/b)
+P14 async-post-task-user-visible  4/4
+  ✅ click b                /scenarios/async-post-task-user-visible/b ← click nav-b, URL +17 ms, paint +32 ms
+  ✅ click c                /scenarios/async-post-task-user-visible/c ← click nav-c, URL +18 ms, paint +33 ms
+  ✅ click a                /scenarios/async-post-task-user-visible/a ← click nav-a, URL +18 ms, paint +33 ms
+  ✅ click b                /scenarios/async-post-task-user-visible/b ← click nav-b, URL +17 ms, paint +33 ms
+P15 async-post-task-background  4/4
+  ✅ click b                /scenarios/async-post-task-background/b ← click nav-b, URL +17 ms, paint +31 ms
+  ✅ click c                /scenarios/async-post-task-background/c ← click nav-c, URL +17 ms, paint +32 ms
+  ✅ click a                /scenarios/async-post-task-background/a ← click nav-a, URL +17 ms, paint +32 ms
+  ✅ click b                /scenarios/async-post-task-background/b ← click nav-b, URL +17 ms, paint +32 ms
+P16 async-scheduler-yield  4/4
+  ✅ click b                /scenarios/async-scheduler-yield/b ← click nav-b, URL +11 ms, paint +26 ms
+  ✅ click c                /scenarios/async-scheduler-yield/c ← click nav-c, URL +8 ms, paint +24 ms
+  ✅ click a                /scenarios/async-scheduler-yield/a ← click nav-a, URL +16 ms, paint +32 ms
+  ✅ click b                /scenarios/async-scheduler-yield/b ← click nav-b, URL +16 ms, paint +32 ms
+P17 async-fetch  4/4
+  ✅ click b                /scenarios/async-fetch/b ← click nav-b, URL +309 ms, paint +314 ms
+  ✅ click c                /scenarios/async-fetch/c ← click nav-c, URL +305 ms, paint +316 ms
+  ✅ click a                /scenarios/async-fetch/a ← click nav-a, URL +306 ms, paint +311 ms
+  ✅ click b                /scenarios/async-fetch/b ← click nav-b, URL +306 ms, paint +315 ms
+P18 async-xhr  4/4
+  ✅ click b                /scenarios/async-xhr/b ← click nav-b, URL +309 ms, paint +331 ms
+  ✅ click c                /scenarios/async-xhr/c ← click nav-c, URL +305 ms, paint +315 ms
+  ✅ click a                /scenarios/async-xhr/a ← click nav-a, URL +306 ms, paint +317 ms
+  ✅ click b                /scenarios/async-xhr/b ← click nav-b, URL +304 ms, paint +314 ms
+P19 async-worker  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/async-worker/b, expected /scenarios/async-worker/b)
+  ❌ click c                nothing reported (navigated to /scenarios/async-worker/c, expected /scenarios/async-worker/c)
+  ❌ click a                nothing reported (navigated to /scenarios/async-worker/a, expected /scenarios/async-worker/a)
+  ❌ click b                nothing reported (navigated to /scenarios/async-worker/b, expected /scenarios/async-worker/b)
+P19b async-worker-promise  4/4
+  ✅ click b                /scenarios/async-worker-promise/b ← click nav-b, URL +17 ms, paint +31 ms
+  ✅ click c                /scenarios/async-worker-promise/c ← click nav-c, URL +17 ms, paint +33 ms
+  ✅ click a                /scenarios/async-worker-promise/a ← click nav-a, URL +13 ms, paint +28 ms
+  ✅ click b                /scenarios/async-worker-promise/b ← click nav-b, URL +16 ms, paint +34 ms
+P20 async-indexeddb  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/async-indexeddb/b, expected /scenarios/async-indexeddb/b)
+  ❌ click c                nothing reported (navigated to /scenarios/async-indexeddb/c, expected /scenarios/async-indexeddb/c)
+  ❌ click a                nothing reported (navigated to /scenarios/async-indexeddb/a, expected /scenarios/async-indexeddb/a)
+  ❌ click b                nothing reported (navigated to /scenarios/async-indexeddb/b, expected /scenarios/async-indexeddb/b)
+P20b async-indexeddb-promise  4/4
+  ✅ click b                /scenarios/async-indexeddb-promise/b ← click nav-b, URL +18 ms, paint +33 ms
+  ✅ click c                /scenarios/async-indexeddb-promise/c ← click nav-c, URL +17 ms, paint +32 ms
+  ✅ click a                /scenarios/async-indexeddb-promise/a ← click nav-a, URL +17 ms, paint +32 ms
+  ✅ click b                /scenarios/async-indexeddb-promise/b ← click nav-b, URL +12 ms, paint +28 ms
+P21 async-digest  4/4
+  ✅ click b                /scenarios/async-digest/b ← click nav-b, URL +4 ms, paint +39 ms
+  ✅ click c                /scenarios/async-digest/c ← click nav-c, URL +2 ms, paint +10 ms
+  ✅ click a                /scenarios/async-digest/a ← click nav-a, URL +2 ms, paint +16 ms
+  ✅ click b                /scenarios/async-digest/b ← click nav-b, URL +2 ms, paint +16 ms
+P22 async-web-locks  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/async-web-locks/b, expected /scenarios/async-web-locks/b)
+  ❌ click c                nothing reported (navigated to /scenarios/async-web-locks/c, expected /scenarios/async-web-locks/c)
+  ❌ click a                nothing reported (navigated to /scenarios/async-web-locks/a, expected /scenarios/async-web-locks/a)
+  ❌ click b                nothing reported (navigated to /scenarios/async-web-locks/b, expected /scenarios/async-web-locks/b)
+P22b async-web-locks-promise  4/4
+  ✅ click b                /scenarios/async-web-locks-promise/b ← click nav-b, URL +18 ms, paint +32 ms
+  ✅ click c                /scenarios/async-web-locks-promise/c ← click nav-c, URL +17 ms, paint +32 ms
+  ✅ click a                /scenarios/async-web-locks-promise/a ← click nav-a, URL +16 ms, paint +32 ms
+  ✅ click b                /scenarios/async-web-locks-promise/b ← click nav-b, URL +17 ms, paint +32 ms
+P23 async-view-transition  4/4
+  ✅ click b                /scenarios/async-view-transition/b ← click nav-b, URL +52 ms, paint +66 ms
+  ✅ click c                /scenarios/async-view-transition/c ← click nav-c, URL +16 ms, paint +32 ms
+  ✅ click a                /scenarios/async-view-transition/a ← click nav-a, URL +17 ms, paint +31 ms
+  ✅ click b                /scenarios/async-view-transition/b ← click nav-b, URL +18 ms, paint +33 ms
+P24 async-interval-flag  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/async-interval-flag/b, expected /scenarios/async-interval-flag/b)
+  ❌ click c                nothing reported (navigated to /scenarios/async-interval-flag/c, expected /scenarios/async-interval-flag/c)
+  ❌ click a                nothing reported (navigated to /scenarios/async-interval-flag/a, expected /scenarios/async-interval-flag/a)
+  ❌ click b                nothing reported (navigated to /scenarios/async-interval-flag/b, expected /scenarios/async-interval-flag/b)
+P25 async-interval-promise  4/4
+  ✅ click b                /scenarios/async-interval-promise/b ← click nav-b, URL +18 ms, paint +31 ms
+  ✅ click c                /scenarios/async-interval-promise/c ← click nav-c, URL +155 ms, paint +165 ms
+  ✅ click a                /scenarios/async-interval-promise/a ← click nav-a, URL +173 ms, paint +181 ms
+  ✅ click b                /scenarios/async-interval-promise/b ← click nav-b, URL +135 ms, paint +144 ms
+P26 async-interval-callback  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/async-interval-callback/b, expected /scenarios/async-interval-callback/b)
+  ❌ click c                nothing reported (navigated to /scenarios/async-interval-callback/c, expected /scenarios/async-interval-callback/c)
+  ❌ click a                nothing reported (navigated to /scenarios/async-interval-callback/a, expected /scenarios/async-interval-callback/a)
+  ❌ click b                nothing reported (navigated to /scenarios/async-interval-callback/b, expected /scenarios/async-interval-callback/b)
+O1 rxjs-subject  4/4
+  ✅ click b                /scenarios/rxjs-subject/b ← click nav-b, URL +3 ms, paint +54 ms
+  ✅ click c                /scenarios/rxjs-subject/c ← click nav-c, URL +2 ms, paint +16 ms
+  ✅ click a                /scenarios/rxjs-subject/a ← click nav-a, URL +2 ms, paint +17 ms
+  ✅ click b                /scenarios/rxjs-subject/b ← click nav-b, URL +2 ms, paint +16 ms
+O2 rxjs-delay  4/4
+  ✅ click b                /scenarios/rxjs-delay/b ← click nav-b, URL +305 ms, paint +316 ms
+  ✅ click c                /scenarios/rxjs-delay/c ← click nav-c, URL +303 ms, paint +316 ms
+  ✅ click a                /scenarios/rxjs-delay/a ← click nav-a, URL +303 ms, paint +315 ms
+  ✅ click b                /scenarios/rxjs-delay/b ← click nav-b, URL +302 ms, paint +316 ms
+O3 rxjs-from-event  4/4
+  ✅ click b                /scenarios/rxjs-from-event/b ← click nav-b, URL +304 ms, paint +315 ms
+  ✅ click c                /scenarios/rxjs-from-event/c ← click nav-c, URL +302 ms, paint +315 ms
+  ✅ click a                /scenarios/rxjs-from-event/a ← click nav-a, URL +303 ms, paint +316 ms
+  ✅ click b                /scenarios/rxjs-from-event/b ← click nav-b, URL +303 ms, paint +315 ms
+O4 rxjs-debounce-time  4/4
+  ✅ click b                /scenarios/rxjs-debounce-time/b ← click nav-b, URL +304 ms, paint +317 ms
+  ✅ click c                /scenarios/rxjs-debounce-time/c ← click nav-c, URL +303 ms, paint +316 ms
+  ✅ click a                /scenarios/rxjs-debounce-time/a ← click nav-a, URL +303 ms, paint +316 ms
+  ✅ click b                /scenarios/rxjs-debounce-time/b ← click nav-b, URL +303 ms, paint +316 ms
+O5 rxjs-throttle-time  4/4
+  ✅ click b                /scenarios/rxjs-throttle-time/b ← click nav-b, URL +3 ms, paint +47 ms
+  ✅ click c                /scenarios/rxjs-throttle-time/c ← click nav-c, URL +2 ms, paint +17 ms
+  ✅ click a                /scenarios/rxjs-throttle-time/a ← click nav-a, URL +2 ms, paint +16 ms
+  ✅ click b                /scenarios/rxjs-throttle-time/b ← click nav-b, URL +2 ms, paint +18 ms
+O6 rxjs-throttle-time-trailing  4/4
+  ✅ click b                /scenarios/rxjs-throttle-time-trailing/b ← click nav-b, URL +305 ms, paint +315 ms
+  ✅ click c                /scenarios/rxjs-throttle-time-trailing/c ← click nav-c, URL +302 ms, paint +316 ms
+  ✅ click a                /scenarios/rxjs-throttle-time-trailing/a ← click nav-a, URL +303 ms, paint +316 ms
+  ✅ click b                /scenarios/rxjs-throttle-time-trailing/b ← click nav-b, URL +302 ms, paint +316 ms
+O7 rxjs-audit-time  4/4
+  ✅ click b                /scenarios/rxjs-audit-time/b ← click nav-b, URL +304 ms, paint +315 ms
+  ✅ click c                /scenarios/rxjs-audit-time/c ← click nav-c, URL +303 ms, paint +315 ms
+  ✅ click a                /scenarios/rxjs-audit-time/a ← click nav-a, URL +303 ms, paint +316 ms
+  ✅ click b                /scenarios/rxjs-audit-time/b ← click nav-b, URL +302 ms, paint +315 ms
+O8 rxjs-sample-time  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/rxjs-sample-time/b, expected /scenarios/rxjs-sample-time/b)
+  ❌ click c                nothing reported (navigated to /scenarios/rxjs-sample-time/c, expected /scenarios/rxjs-sample-time/c)
+  ❌ click a                nothing reported (navigated to /scenarios/rxjs-sample-time/a, expected /scenarios/rxjs-sample-time/a)
+  ❌ click b                nothing reported (navigated to /scenarios/rxjs-sample-time/b, expected /scenarios/rxjs-sample-time/b)
+O9 rxjs-buffer-time  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/rxjs-buffer-time/b, expected /scenarios/rxjs-buffer-time/b)
+  ❌ click c                nothing reported (navigated to /scenarios/rxjs-buffer-time/c, expected /scenarios/rxjs-buffer-time/c)
+  ❌ click a                nothing reported (navigated to /scenarios/rxjs-buffer-time/a, expected /scenarios/rxjs-buffer-time/a)
+  ❌ click b                nothing reported (navigated to /scenarios/rxjs-buffer-time/b, expected /scenarios/rxjs-buffer-time/b)
+O10 rxjs-observe-on-async  4/4
+  ✅ click b                /scenarios/rxjs-observe-on-async/b ← click nav-b, URL +18 ms, paint +33 ms
+  ✅ click c                /scenarios/rxjs-observe-on-async/c ← click nav-c, URL +19 ms, paint +34 ms
+  ✅ click a                /scenarios/rxjs-observe-on-async/a ← click nav-a, URL +17 ms, paint +33 ms
+  ✅ click b                /scenarios/rxjs-observe-on-async/b ← click nav-b, URL +15 ms, paint +32 ms
+O11 rxjs-observe-on-asap  4/4
+  ✅ click b                /scenarios/rxjs-observe-on-asap/b ← click nav-b, URL +3 ms, paint +69 ms
+  ✅ click c                /scenarios/rxjs-observe-on-asap/c ← click nav-c, URL +2 ms, paint +16 ms
+  ✅ click a                /scenarios/rxjs-observe-on-asap/a ← click nav-a, URL +1 ms, paint +16 ms
+  ✅ click b                /scenarios/rxjs-observe-on-asap/b ← click nav-b, URL +2 ms, paint +16 ms
+O12 rxjs-observe-on-animation-frame  4/4
+  ✅ click b                /scenarios/rxjs-observe-on-animation-frame/b ← click nav-b, URL +16 ms, paint +17 ms
+  ✅ click c                /scenarios/rxjs-observe-on-animation-frame/c ← click nav-c, URL +16 ms, paint +17 ms
+  ✅ click a                /scenarios/rxjs-observe-on-animation-frame/a ← click nav-a, URL +17 ms, paint +18 ms
+  ✅ click b                /scenarios/rxjs-observe-on-animation-frame/b ← click nav-b, URL +17 ms, paint +18 ms
+O13 rxjs-switch-map-http  4/4
+  ✅ click b                /scenarios/rxjs-switch-map-http/b ← click nav-b, URL +306 ms, paint +315 ms
+  ✅ click c                /scenarios/rxjs-switch-map-http/c ← click nav-c, URL +304 ms, paint +315 ms
+  ✅ click a                /scenarios/rxjs-switch-map-http/a ← click nav-a, URL +304 ms, paint +316 ms
+  ✅ click b                /scenarios/rxjs-switch-map-http/b ← click nav-b, URL +305 ms, paint +315 ms
+O14 rxjs-exhaust-map-http  4/4
+  ✅ click b                /scenarios/rxjs-exhaust-map-http/b ← click nav-b, URL +307 ms, paint +309 ms
+  ✅ click c                /scenarios/rxjs-exhaust-map-http/c ← click nav-c, URL +305 ms, paint +319 ms
+  ✅ click a                /scenarios/rxjs-exhaust-map-http/a ← click nav-a, URL +304 ms, paint +309 ms
+  ✅ click b                /scenarios/rxjs-exhaust-map-http/b ← click nav-b, URL +305 ms, paint +315 ms
+O15 rxjs-concat-map-http  4/4
+  ✅ click b                /scenarios/rxjs-concat-map-http/b ← click nav-b, URL +308 ms, paint +311 ms
+  ✅ click c                /scenarios/rxjs-concat-map-http/c ← click nav-c, URL +306 ms, paint +313 ms
+  ✅ click a                /scenarios/rxjs-concat-map-http/a ← click nav-a, URL +316 ms, paint +348 ms
+  ✅ click b                /scenarios/rxjs-concat-map-http/b ← click nav-b, URL +328 ms, paint +330 ms
+O16 rxjs-merge-map-http  4/4
+  ✅ click b                /scenarios/rxjs-merge-map-http/b ← click nav-b, URL +314 ms, paint +324 ms
+  ✅ click c                /scenarios/rxjs-merge-map-http/c ← click nav-c, URL +317 ms, paint +320 ms
+  ✅ click a                /scenarios/rxjs-merge-map-http/a ← click nav-a, URL +305 ms, paint +307 ms
+  ✅ click b                /scenarios/rxjs-merge-map-http/b ← click nav-b, URL +305 ms, paint +323 ms
+O17 rxjs-with-latest-from  4/4
+  ✅ click b                /scenarios/rxjs-with-latest-from/b ← click nav-b, URL +4 ms, paint +35 ms
+  ✅ click c                /scenarios/rxjs-with-latest-from/c ← click nav-c, URL +2 ms, paint +14 ms
+  ✅ click a                /scenarios/rxjs-with-latest-from/a ← click nav-a, URL +2 ms, paint +16 ms
+  ✅ click b                /scenarios/rxjs-with-latest-from/b ← click nav-b, URL +2 ms, paint +10 ms
+O18 rxjs-zip  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/rxjs-zip/b, expected /scenarios/rxjs-zip/b)
+  ❌ click c                nothing reported (navigated to /scenarios/rxjs-zip/c, expected /scenarios/rxjs-zip/c)
+  ❌ click a                nothing reported (navigated to /scenarios/rxjs-zip/a, expected /scenarios/rxjs-zip/a)
+  ❌ click b                nothing reported (navigated to /scenarios/rxjs-zip/b, expected /scenarios/rxjs-zip/b)
+O19 rxjs-combine-latest  4/4
+  ✅ click b                /scenarios/rxjs-combine-latest/b ← click nav-b, URL +3 ms, paint +79 ms
+  ✅ click c                /scenarios/rxjs-combine-latest/c ← click nav-c, URL +2 ms, paint +16 ms
+  ✅ click a                /scenarios/rxjs-combine-latest/a ← click nav-a, URL +2 ms, paint +15 ms
+  ✅ click b                /scenarios/rxjs-combine-latest/b ← click nav-b, URL +2 ms, paint +16 ms
+O20 rxjs-to-observable  4/4
+  ✅ click b                /scenarios/rxjs-to-observable/b ← click nav-b, URL +18 ms, paint +19 ms
+  ✅ click c                /scenarios/rxjs-to-observable/c ← click nav-c, URL +17 ms, paint +18 ms
+  ✅ click a                /scenarios/rxjs-to-observable/a ← click nav-a, URL +17 ms, paint +18 ms
+  ✅ click b                /scenarios/rxjs-to-observable/b ← click nav-b, URL +16 ms, paint +17 ms
+O21 rxjs-first-value-from  4/4
+  ✅ click b                /scenarios/rxjs-first-value-from/b ← click nav-b, URL +416 ms, paint +431 ms
+  ✅ click c                /scenarios/rxjs-first-value-from/c ← click nav-c, URL +167 ms, paint +183 ms
+  ✅ click a                /scenarios/rxjs-first-value-from/a ← click nav-a, URL +115 ms, paint +130 ms
+  ✅ click b                /scenarios/rxjs-first-value-from/b ← click nav-b, URL +167 ms, paint +183 ms
+O22 rxjs-subject-take-1  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/rxjs-subject-take-1/b, expected /scenarios/rxjs-subject-take-1/b)
+  ❌ click c                nothing reported (navigated to /scenarios/rxjs-subject-take-1/c, expected /scenarios/rxjs-subject-take-1/c)
+  ❌ click a                nothing reported (navigated to /scenarios/rxjs-subject-take-1/a, expected /scenarios/rxjs-subject-take-1/a)
+  ❌ click b                nothing reported (navigated to /scenarios/rxjs-subject-take-1/b, expected /scenarios/rxjs-subject-take-1/b)
+O23 rxjs-retry  4/4
+  ✅ click b                /scenarios/rxjs-retry/b ← click nav-b, URL +322 ms, paint +330 ms
+  ✅ click c                /scenarios/rxjs-retry/c ← click nav-c, URL +314 ms, paint +327 ms
+  ✅ click a                /scenarios/rxjs-retry/a ← click nav-a, URL +319 ms, paint +331 ms
+  ✅ click b                /scenarios/rxjs-retry/b ← click nav-b, URL +307 ms, paint +319 ms
+O24 rxjs-share  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/rxjs-share/b, expected /scenarios/rxjs-share/b)
+  ❌ click c                nothing reported (navigated to /scenarios/rxjs-share/c, expected /scenarios/rxjs-share/c)
+  ❌ click a                nothing reported (navigated to /scenarios/rxjs-share/a, expected /scenarios/rxjs-share/a)
+  ❌ click b                nothing reported (navigated to /scenarios/rxjs-share/b, expected /scenarios/rxjs-share/b)
+NO1 native-when-click  4/4
+  ✅ click b                /scenarios/native-when-click/b ← click nav-b, URL +3 ms, paint +52 ms
+  ✅ click c                /scenarios/native-when-click/c ← click nav-c, URL +2 ms, paint +15 ms
+  ✅ click a                /scenarios/native-when-click/a ← click nav-a, URL +2 ms, paint +7 ms
+  ✅ click b                /scenarios/native-when-click/b ← click nav-b, URL +2 ms, paint +14 ms
+NO2 native-switch-map  4/4
+  ✅ click b                /scenarios/native-switch-map/b ← click nav-b, URL +306 ms, paint +314 ms
+  ✅ click c                /scenarios/native-switch-map/c ← click nav-c, URL +305 ms, paint +315 ms
+  ✅ click a                /scenarios/native-switch-map/a ← click nav-a, URL +305 ms, paint +315 ms
+  ✅ click b                /scenarios/native-switch-map/b ← click nav-b, URL +304 ms, paint +312 ms
+NO3 native-flat-map  4/4
+  ✅ click b                /scenarios/native-flat-map/b ← click nav-b, URL +308 ms, paint +312 ms
+  ✅ click c                /scenarios/native-flat-map/c ← click nav-c, URL +305 ms, paint +315 ms
+  ✅ click a                /scenarios/native-flat-map/a ← click nav-a, URL +304 ms, paint +316 ms
+  ✅ click b                /scenarios/native-flat-map/b ← click nav-b, URL +304 ms, paint +313 ms
+NO4 native-take-until-catch  4/4
+  ✅ click b                /scenarios/native-take-until-catch/b ← click nav-b, URL +364 ms, paint +366 ms
+  ✅ click c                /scenarios/native-take-until-catch/c ← click nav-c, URL +355 ms, paint +365 ms
+  ✅ click a                /scenarios/native-take-until-catch/a ← click nav-a, URL +355 ms, paint +365 ms
+  ✅ click b                /scenarios/native-take-until-catch/b ← click nav-b, URL +355 ms, paint +365 ms
+NO5 native-drop-take  4/4
+  ✅ click b (arm)          nothing reported, as expected for a control (at /scenarios/native-drop-take/a)
+  ✅ click b (confirm)      /scenarios/native-drop-take/b ← click nav-b, URL +2 ms, paint +17 ms
+  ✅ click c (arm)          nothing reported, as expected for a control (at /scenarios/native-drop-take/b)
+  ✅ click c (confirm)      /scenarios/native-drop-take/c ← click nav-c, URL +2 ms, paint +16 ms
+NO6 native-first-loop  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/native-first-loop/b, expected /scenarios/native-first-loop/b)
+  ❌ click c                nothing reported (navigated to /scenarios/native-first-loop/c, expected /scenarios/native-first-loop/c)
+  ❌ click a                nothing reported (navigated to /scenarios/native-first-loop/a, expected /scenarios/native-first-loop/a)
+  ❌ click b                nothing reported (navigated to /scenarios/native-first-loop/b, expected /scenarios/native-first-loop/b)
+NO7 native-find-loop  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/native-find-loop/b, expected /scenarios/native-find-loop/b)
+  ❌ click c                nothing reported (navigated to /scenarios/native-find-loop/c, expected /scenarios/native-find-loop/c)
+  ❌ click a                nothing reported (navigated to /scenarios/native-find-loop/a, expected /scenarios/native-find-loop/a)
+  ❌ click b                nothing reported (navigated to /scenarios/native-find-loop/b, expected /scenarios/native-find-loop/b)
+NO8 native-for-each  4/4
+  ✅ click b                /scenarios/native-for-each/b ← click nav-b, URL +3 ms, paint +56 ms
+  ✅ click c                /scenarios/native-for-each/c ← click nav-c, URL +2 ms, paint +16 ms
+  ✅ click a                /scenarios/native-for-each/a ← click nav-a, URL +2 ms, paint +16 ms
+  ✅ click b                /scenarios/native-for-each/b ← click nav-b, URL +1 ms, paint +17 ms
+NO9 native-debounce  0/2
+  ⚠️  type "swi"             /scenarios/native-debounce?q=swi ← key "i", URL +304 ms, paint +6 ms (paint before URL change)
+  ⚠️  select all, type "ti"  /scenarios/native-debounce?q=ti ← key "i", URL +303 ms, paint +11 ms (paint before URL change)
+NO10 native-polling-click  4/4
+  ✅ click b                /scenarios/native-polling-click/b ← click nav-b, URL +1505 ms, paint +1515 ms
+  ✅ click c                /scenarios/native-polling-click/c ← click nav-c, URL +1506 ms, paint +1513 ms
+  ✅ click a                /scenarios/native-polling-click/a ← click nav-a, URL +1509 ms, paint +1517 ms
+  ✅ click b                /scenarios/native-polling-click/b ← click nav-b, URL +1508 ms, paint +1509 ms
+NO11 native-polling-background  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/native-polling-background/b, expected /scenarios/native-polling-background/b)
+  ❌ click c                nothing reported (navigated to /scenarios/native-polling-background/c, expected /scenarios/native-polling-background/c)
+  ❌ click a                nothing reported (navigated to /scenarios/native-polling-background/a, expected /scenarios/native-polling-background/a)
+  ❌ click b                nothing reported (navigated to /scenarios/native-polling-background/b, expected /scenarios/native-polling-background/b)
+NO12 native-from-promise  4/4
+  ✅ click b                /scenarios/native-from-promise/b ← click nav-b, URL +3 ms, paint +53 ms
+  ✅ click c                /scenarios/native-from-promise/c ← click nav-c, URL +2 ms, paint +15 ms
+  ✅ click a                /scenarios/native-from-promise/a ← click nav-a, URL +2 ms, paint +15 ms
+  ✅ click b                /scenarios/native-from-promise/b ← click nav-b, URL +2 ms, paint +11 ms
+NO13 native-from-stream  4/4
+  ✅ click b                /scenarios/native-from-stream/b ← click nav-b, URL +305 ms, paint +314 ms
+  ✅ click c                /scenarios/native-from-stream/c ← click nav-c, URL +306 ms, paint +316 ms
+  ✅ click a                /scenarios/native-from-stream/a ← click nav-a, URL +304 ms, paint +308 ms
+  ✅ click b                /scenarios/native-from-stream/b ← click nav-b, URL +307 ms, paint +314 ms
+NO14 native-from-iterable  4/4
+  ✅ click nav-b            /scenarios/native-from-iterable/b?sort=newest ← click nav-b, URL +5 ms, paint +10 ms
+  ✅ click nav-c            /scenarios/native-from-iterable/c?sort=newest ← click nav-c, URL +3 ms, paint +11 ms
+  ✅ click nav-a            /scenarios/native-from-iterable/a?sort=newest ← click nav-a, URL +3 ms, paint +6 ms
+  ✅ click nav-b            /scenarios/native-from-iterable/b?sort=newest ← click nav-b, URL +3 ms, paint +7 ms
+NO15 native-document-when  4/4
+  ✅ click b                /scenarios/native-document-when/b ← click nav-b, URL +4 ms, paint +56 ms
+  ✅ click c                /scenarios/native-document-when/c ← click nav-c, URL +3 ms, paint +12 ms
+  ✅ click a                /scenarios/native-document-when/a ← click nav-a, URL +3 ms, paint +14 ms
+  ✅ click b                /scenarios/native-document-when/b ← click nav-b, URL +2 ms, paint +28 ms
+NO16 native-keydown-enter  3/4
+  ✅ type "swi"             nothing reported, as expected for a control (at /scenarios/native-keydown-enter)
+  ✅ press Enter            /scenarios/native-keydown-enter?q=swi ← key "Enter", URL +2 ms, paint +4 ms
+  ✅ type "tch"             nothing reported, as expected for a control (at /scenarios/native-keydown-enter?q=swi)
+  ⚠️  press Enter            /scenarios/native-keydown-enter?q=tchswi ← key "Enter", URL +4 ms, paint +5 ms
+NO17 native-capture  4/4
+  ✅ click b                /scenarios/native-capture/b ← click nav-b, URL +3 ms, paint +61 ms
+  ✅ click c                /scenarios/native-capture/c ← click nav-c, URL +2 ms, paint +14 ms
+  ✅ click a                /scenarios/native-capture/a ← click nav-a, URL +2 ms, paint +16 ms
+  ✅ click b                /scenarios/native-capture/b ← click nav-b, URL +2 ms, paint +14 ms
+NO18 native-rxjs-interop  4/4
+  ✅ click b                /scenarios/native-rxjs-interop/b ← click nav-b, URL +308 ms, paint +330 ms
+  ✅ click c                /scenarios/native-rxjs-interop/c ← click nav-c, URL +305 ms, paint +316 ms
+  ✅ click a                /scenarios/native-rxjs-interop/a ← click nav-a, URL +306 ms, paint +312 ms
+  ✅ click b                /scenarios/native-rxjs-interop/b ← click nav-b, URL +305 ms, paint +316 ms
+NO19 native-navigation-api  4/4
+  ✅ click b                /scenarios/native-navigation-api/b ← click nav-b, URL +3 ms, paint +14 ms
+  ✅ click c                /scenarios/native-navigation-api/c ← click nav-c, URL +2 ms, paint +14 ms
+  ✅ click a                /scenarios/native-navigation-api/a ← click nav-a, URL +2 ms, paint +15 ms
+  ✅ click b                /scenarios/native-navigation-api/b ← click nav-b, URL +2 ms, paint +15 ms
+A1 angular-effect-navigate  4/4
+  ✅ click b                /scenarios/angular-effect-navigate/b ← click nav-b, URL +16 ms, paint +18 ms
+  ✅ click c                /scenarios/angular-effect-navigate/c ← click nav-c, URL +3 ms, paint +4 ms
+  ✅ click a                /scenarios/angular-effect-navigate/a ← click nav-a, URL +13 ms, paint +14 ms
+  ✅ click b                /scenarios/angular-effect-navigate/b ← click nav-b, URL +16 ms, paint +17 ms
+A2 angular-http-resource  4/4
+  ✅ click b                /scenarios/angular-http-resource/b ← click nav-b, URL +312 ms, paint +322 ms
+  ✅ click c                /scenarios/angular-http-resource/c ← click nav-c, URL +312 ms, paint +322 ms
+  ✅ click a                /scenarios/angular-http-resource/a ← click nav-a, URL +310 ms, paint +338 ms
+  ✅ click b                /scenarios/angular-http-resource/b ← click nav-b, URL +319 ms, paint +331 ms
+A3 angular-debounced-search  0/2
+  ⚠️  type "swi"             /scenarios/angular-debounced-search?q=swi ← key "i", URL +304 ms, paint +1 ms (paint before URL change)
+  ⚠️  select all, type "ti"  /scenarios/angular-debounced-search?q=ti ← key "i", URL +308 ms, paint +5 ms (paint before URL change)
+A4 angular-signal-forms-search  0/2
+  ⚠️  type "swi"             /scenarios/angular-signal-forms-search?q=swi ← key "i", URL +305 ms, paint +13 ms (paint before URL change)
+  ⚠️  select all, type "ti"  /scenarios/angular-signal-forms-search?q=ti ← key "i", URL +304 ms, paint +13 ms (paint before URL change)
+A5 angular-signal-forms-submit  4/4
+  ✅ click b                /scenarios/angular-signal-forms-submit/b ← click nav-b, URL +307 ms, paint +314 ms
+  ✅ click c                /scenarios/angular-signal-forms-submit/c ← click nav-c, URL +305 ms, paint +315 ms
+  ✅ click a                /scenarios/angular-signal-forms-submit/a ← click nav-a, URL +305 ms, paint +315 ms
+  ✅ click b                /scenarios/angular-signal-forms-submit/b ← click nav-b, URL +304 ms, paint +314 ms
+N1 ngrx-rx-method-call  4/4
+  ✅ click b                /scenarios/ngrx-rx-method-call/b ← click nav-b, URL +306 ms, paint +315 ms
+  ✅ click c                /scenarios/ngrx-rx-method-call/c ← click nav-c, URL +304 ms, paint +316 ms
+  ✅ click a                /scenarios/ngrx-rx-method-call/a ← click nav-a, URL +305 ms, paint +315 ms
+  ✅ click b                /scenarios/ngrx-rx-method-call/b ← click nav-b, URL +304 ms, paint +312 ms
+N2 ngrx-rx-method-signal  4/4
+  ✅ click b                /scenarios/ngrx-rx-method-signal/b ← click nav-b, URL +321 ms, paint +332 ms
+  ✅ click c                /scenarios/ngrx-rx-method-signal/c ← click nav-c, URL +307 ms, paint +312 ms
+  ✅ click a                /scenarios/ngrx-rx-method-signal/a ← click nav-a, URL +307 ms, paint +308 ms
+  ✅ click b                /scenarios/ngrx-rx-method-signal/b ← click nav-b, URL +321 ms, paint +333 ms
+N3 ngrx-signal-store-poll  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/ngrx-signal-store-poll/b, expected /scenarios/ngrx-signal-store-poll/b)
+  ❌ click c                nothing reported (navigated to /scenarios/ngrx-signal-store-poll/c, expected /scenarios/ngrx-signal-store-poll/c)
+  ❌ click a                nothing reported (navigated to /scenarios/ngrx-signal-store-poll/a, expected /scenarios/ngrx-signal-store-poll/a)
+  ❌ click b                nothing reported (navigated to /scenarios/ngrx-signal-store-poll/b, expected /scenarios/ngrx-signal-store-poll/b)
+N4 ngrx-signal-store-search  0/2
+  ⚠️  type "swi"             /scenarios/ngrx-signal-store-search?q=swi ← key "s", URL +473 ms, paint +4 ms (paint before URL change)
+  ⚠️  select all, type "ti"  /scenarios/ngrx-signal-store-search?q=ti ← key "t", URL +391 ms, paint +4 ms (paint before URL change)
+N5 ngrx-signal-store-events  4/4
+  ✅ click b                /scenarios/ngrx-signal-store-events/b ← click nav-b, URL +307 ms, paint +315 ms
+  ✅ click c                /scenarios/ngrx-signal-store-events/c ← click nav-c, URL +305 ms, paint +313 ms
+  ✅ click a                /scenarios/ngrx-signal-store-events/a ← click nav-a, URL +305 ms, paint +323 ms
+  ✅ click b                /scenarios/ngrx-signal-store-events/b ← click nav-b, URL +306 ms, paint +308 ms
+N6 ngrx-effects-login  4/4
+  ✅ click b                /scenarios/ngrx-effects-login/b ← click nav-b, URL +308 ms, paint +313 ms
+  ✅ click c                /scenarios/ngrx-effects-login/c ← click nav-c, URL +307 ms, paint +313 ms
+  ✅ click a                /scenarios/ngrx-effects-login/a ← click nav-a, URL +305 ms, paint +313 ms
+  ✅ click b                /scenarios/ngrx-effects-login/b ← click nav-b, URL +305 ms, paint +311 ms
+X1 ngxs-navigate  4/4
+  ✅ click b                /scenarios/ngxs-navigate/b ← click nav-b, URL +3 ms, paint +41 ms
+  ✅ click c                /scenarios/ngxs-navigate/c ← click nav-c, URL +3 ms, paint +13 ms
+  ✅ click a                /scenarios/ngxs-navigate/a ← click nav-a, URL +2 ms, paint +13 ms
+  ✅ click b                /scenarios/ngxs-navigate/b ← click nav-b, URL +2 ms, paint +15 ms
+X2 ngxs-action-http-navigate  4/4
+  ✅ click b                /scenarios/ngxs-action-http-navigate/b ← click nav-b, URL +308 ms, paint +313 ms
+  ✅ click c                /scenarios/ngxs-action-http-navigate/c ← click nav-c, URL +307 ms, paint +315 ms
+  ✅ click a                /scenarios/ngxs-action-http-navigate/a ← click nav-a, URL +304 ms, paint +326 ms
+  ✅ click b                /scenarios/ngxs-action-http-navigate/b ← click nav-b, URL +305 ms, paint +309 ms
+X3 ngxs-dispatch-subscribe  4/4
+  ✅ click b                /scenarios/ngxs-dispatch-subscribe/b ← click nav-b, URL +307 ms, paint +310 ms
+  ✅ click c                /scenarios/ngxs-dispatch-subscribe/c ← click nav-c, URL +307 ms, paint +314 ms
+  ✅ click a                /scenarios/ngxs-dispatch-subscribe/a ← click nav-a, URL +306 ms, paint +315 ms
+  ✅ click b                /scenarios/ngxs-dispatch-subscribe/b ← click nav-b, URL +306 ms, paint +307 ms
+X4 ngxs-action-successful  4/4
+  ✅ click b                /scenarios/ngxs-action-successful/b ← click nav-b, URL +309 ms, paint +330 ms
+  ✅ click c                /scenarios/ngxs-action-successful/c ← click nav-c, URL +308 ms, paint +313 ms
+  ✅ click a                /scenarios/ngxs-action-successful/a ← click nav-a, URL +305 ms, paint +311 ms
+  ✅ click b                /scenarios/ngxs-action-successful/b ← click nav-b, URL +304 ms, paint +313 ms
+X5 ngxs-search-debounced  0/2
+  ⚠️  type "swi"             /scenarios/ngxs-search-debounced?q=swi ← key "s", URL +477 ms, paint +16 ms (paint before URL change)
+  ⚠️  select all, type "ti"  /scenarios/ngxs-search-debounced?q=ti ← key "t", URL +388 ms, paint +15 ms (paint before URL change)
+R1 rx-angular-actions-effects  4/4
+  ✅ click b                /scenarios/rx-angular-actions-effects/b ← click nav-b, URL +3 ms, paint +56 ms
+  ✅ click c                /scenarios/rx-angular-actions-effects/c ← click nav-c, URL +3 ms, paint +12 ms
+  ✅ click a                /scenarios/rx-angular-actions-effects/a ← click nav-a, URL +2 ms, paint +15 ms
+  ✅ click b                /scenarios/rx-angular-actions-effects/b ← click nav-b, URL +2 ms, paint +14 ms
+R2 rx-angular-actions-http  4/4
+  ✅ click b                /scenarios/rx-angular-actions-http/b ← click nav-b, URL +308 ms, paint +313 ms
+  ✅ click c                /scenarios/rx-angular-actions-http/c ← click nav-c, URL +305 ms, paint +313 ms
+  ✅ click a                /scenarios/rx-angular-actions-http/a ← click nav-a, URL +305 ms, paint +313 ms
+  ✅ click b                /scenarios/rx-angular-actions-http/b ← click nav-b, URL +307 ms, paint +331 ms
+R3 rx-angular-connect-http  4/4
+  ✅ click b                /scenarios/rx-angular-connect-http/b ← click nav-b, URL +308 ms, paint +309 ms
+  ✅ click c                /scenarios/rx-angular-connect-http/c ← click nav-c, URL +305 ms, paint +315 ms
+  ✅ click a                /scenarios/rx-angular-connect-http/a ← click nav-a, URL +306 ms, paint +308 ms
+  ✅ click b                /scenarios/rx-angular-connect-http/b ← click nav-b, URL +306 ms, paint +330 ms
+R4 rx-angular-connect-poll  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/rx-angular-connect-poll/b, expected /scenarios/rx-angular-connect-poll/b)
+  ❌ click c                nothing reported (navigated to /scenarios/rx-angular-connect-poll/c, expected /scenarios/rx-angular-connect-poll/c)
+  ❌ click a                nothing reported (navigated to /scenarios/rx-angular-connect-poll/a, expected /scenarios/rx-angular-connect-poll/a)
+  ❌ click b                nothing reported (navigated to /scenarios/rx-angular-connect-poll/b, expected /scenarios/rx-angular-connect-poll/b)
+T1 tanstack-mutate  4/4
+  ✅ click b                /scenarios/tanstack-mutate/b ← click nav-b, URL +312 ms, paint +314 ms
+  ✅ click c                /scenarios/tanstack-mutate/c ← click nav-c, URL +307 ms, paint +315 ms
+  ✅ click a                /scenarios/tanstack-mutate/a ← click nav-a, URL +307 ms, paint +332 ms
+  ✅ click b                /scenarios/tanstack-mutate/b ← click nav-b, URL +307 ms, paint +311 ms
+T2 tanstack-mutate-async  4/4
+  ✅ click b                /scenarios/tanstack-mutate-async/b ← click nav-b, URL +308 ms, paint +315 ms
+  ✅ click c                /scenarios/tanstack-mutate-async/c ← click nav-c, URL +305 ms, paint +316 ms
+  ✅ click a                /scenarios/tanstack-mutate-async/a ← click nav-a, URL +307 ms, paint +316 ms
+  ✅ click b                /scenarios/tanstack-mutate-async/b ← click nav-b, URL +306 ms, paint +316 ms
+T3 tanstack-poll-enabled  4/4
+  ✅ click b                /scenarios/tanstack-poll-enabled/b ← click nav-b, URL +1527 ms, paint +1533 ms
+  ✅ click c                /scenarios/tanstack-poll-enabled/c ← click nav-c, URL +1531 ms, paint +1533 ms
+  ✅ click a                /scenarios/tanstack-poll-enabled/a ← click nav-a, URL +1528 ms, paint +1547 ms
+  ✅ click b                /scenarios/tanstack-poll-enabled/b ← click nav-b, URL +1528 ms, paint +1533 ms
+T4a tanstack-poll-running  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/tanstack-poll-running/b, expected /scenarios/tanstack-poll-running/b)
+  ❌ click c                nothing reported (navigated to /scenarios/tanstack-poll-running/c, expected /scenarios/tanstack-poll-running/c)
+  ❌ click a                nothing reported (navigated to /scenarios/tanstack-poll-running/a, expected /scenarios/tanstack-poll-running/a)
+  ❌ click b                nothing reported (navigated to /scenarios/tanstack-poll-running/b, expected /scenarios/tanstack-poll-running/b)
+T4b tanstack-poll-running-invalidate  4/4
+  ✅ click b                /scenarios/tanstack-poll-running-invalidate/b ← click nav-b, URL +2024 ms, paint +2030 ms
+  ✅ click c                /scenarios/tanstack-poll-running-invalidate/c ← click nav-c, URL +2036 ms, paint +2048 ms
+  ✅ click a                /scenarios/tanstack-poll-running-invalidate/a ← click nav-a, URL +2016 ms, paint +2022 ms
+  ✅ click b                /scenarios/tanstack-poll-running-invalidate/b ← click nav-b, URL +2027 ms, paint +2033 ms
+G1 apollo-mutate  4/4
+  ✅ click b                /scenarios/apollo-mutate/b ← click nav-b, URL +321 ms, paint +331 ms
+  ✅ click c                /scenarios/apollo-mutate/c ← click nav-c, URL +307 ms, paint +312 ms
+  ✅ click a                /scenarios/apollo-mutate/a ← click nav-a, URL +307 ms, paint +315 ms
+  ✅ click b                /scenarios/apollo-mutate/b ← click nav-b, URL +306 ms, paint +315 ms
+G2 apollo-mutate-refetch-queries  4/4
+  ✅ click b                /scenarios/apollo-mutate-refetch-queries/b ← click nav-b, URL +312 ms, paint +314 ms
+  ✅ click c                /scenarios/apollo-mutate-refetch-queries/c ← click nav-c, URL +308 ms, paint +315 ms
+  ✅ click a                /scenarios/apollo-mutate-refetch-queries/a ← click nav-a, URL +309 ms, paint +313 ms
+  ✅ click b                /scenarios/apollo-mutate-refetch-queries/b ← click nav-b, URL +308 ms, paint +315 ms
+G3 apollo-start-polling  4/4
+  ✅ click b                /scenarios/apollo-start-polling/b ← click nav-b, URL +1534 ms, paint +1548 ms
+  ✅ click c                /scenarios/apollo-start-polling/c ← click nav-c, URL +1535 ms, paint +1547 ms
+  ✅ click a                /scenarios/apollo-start-polling/a ← click nav-a, URL +1531 ms, paint +1532 ms
+  ✅ click b                /scenarios/apollo-start-polling/b ← click nav-b, URL +1532 ms, paint +1545 ms
+G4 apollo-poll-interval  0/4
+  ❌ click b                nothing reported (navigated to /scenarios/apollo-poll-interval/b, expected /scenarios/apollo-poll-interval/b)
+  ❌ click c                nothing reported (navigated to /scenarios/apollo-poll-interval/c, expected /scenarios/apollo-poll-interval/c)
+  ❌ click a                nothing reported (navigated to /scenarios/apollo-poll-interval/a, expected /scenarios/apollo-poll-interval/a)
+  ❌ click b                nothing reported (navigated to /scenarios/apollo-poll-interval/b, expected /scenarios/apollo-poll-interval/b)

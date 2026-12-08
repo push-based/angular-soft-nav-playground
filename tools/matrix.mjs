@@ -3,12 +3,14 @@
 // interaction from that step.
 //
 //   npm run matrix                # builds, then runs everything
+//   node tools/matrix.mjs > results/default.txt && node tools/results.mjs   # updates RESULTS.md
 //   node tools/matrix.mjs polling # runs the scenarios whose path or library contains "polling",
 //                                 # or whose id is "polling" (e.g. `node tools/matrix.mjs N3`)
 //
 // Env: PORT (default 4317), CHROME_CHANNEL (default "chrome"), HEADED=1 to watch it, VARIANT to
 // run a variant build (`VARIANT=zone npm run build` builds apps/web/dist-zone; see vite.config.ts).
 import { spawn } from 'node:child_process';
+import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
@@ -47,6 +49,8 @@ function customStep(scenario, step, timeout) {
   return {
     label: step.label ?? label,
     act,
+    // Browser back/forward isn't an interaction with the page; Chrome reports it as a traversal.
+    traversal: 'history' in step,
     expect: step.expect.map((u) => `/scenarios/${scenario}${u}`),
     timeout,
   };
@@ -167,7 +171,12 @@ async function runStep(page, step) {
   const reported = entries.map((e) => {
     const u = new URL(e.name);
     const entryUrl = u.pathname + u.search + u.hash;
-    const credit = creditedTo(interactions, e.startTime);
+    // A toolbar back/forward has no page interaction to credit: count a traversal that starts in
+    // the step instead.
+    const traversal = step.traversal && e.raw.navigationType === 'traverse' && e.startTime >= stepStart;
+    const credit = traversal
+      ? { what: 'browser history (traverse)', t: e.startTime }
+      : creditedTo(interactions, e.startTime);
     const urlChange = urlChanges.filter((c) => c.url === entryUrl && c.t >= stepStart).at(-1);
     const paint = e.raw.paintTime ?? e.startTime + (e.raw.duration ?? 0);
     return {
@@ -189,7 +198,10 @@ async function runStep(page, step) {
         ? 'quiet'
         : 'unexpected'
       : reported.length === 0
-      ? 'missed'
+      ? // The app never got there: a broken scenario or build, not a soft-navigation result.
+        url !== step.expect.at(-1)
+        ? 'stuck'
+        : 'missed'
       : urlsMatch && reported.every((r) => r.inStep && !r.paintBeforeUrl)
         ? 'detected'
         : 'wrong';
@@ -213,13 +225,16 @@ const server = spawn(process.execPath, [`apps/web/dist${VARIANT && `-${VARIANT}`
   stdio: 'ignore',
 });
 
-const ICON = { detected: '✅', quiet: '✅', missed: '❌', wrong: '⚠️ ', unexpected: '⚠️ ', offscreen: '🚫' };
+const ICON = { detected: '✅', quiet: '✅', missed: '❌', stuck: '💥', wrong: '⚠️ ', unexpected: '⚠️ ', offscreen: '🚫' };
 /** Verdicts that count as passing: a soft navigation where one should be, none where none should. */
 const PASS = new Set(['detected', 'quiet']);
 let exitCode = 0;
 try {
   await waitForServer();
-  const scenarios = (await (await fetch(`${BASE}/api/scenarios`)).json())
+  const all = await (await fetch(`${BASE}/api/scenarios`)).json();
+  // For tools/results.mjs, which turns the logs in results/ into RESULTS.md.
+  if (!filter) writeFileSync(new URL('../results/scenarios.json', import.meta.url), JSON.stringify(all, null, 2));
+  const scenarios = all
     .filter((s) => s.path.includes(filter) || s.id === filter || s.library.toLowerCase().includes(filter.toLowerCase()))
     .map(toRun);
   const browser = await chromium.launch({
@@ -233,6 +248,8 @@ try {
     const page = await context.newPage();
     await page.goto(BASE + scenario.start);
     await page.waitForFunction(() => window.__softNavLog !== undefined);
+    const built = await page.evaluate(() => `${window.__variant}${typeof Zone === 'undefined' ? '' : ' (zone.js loaded)'}`);
+    if (built.split(' ')[0] !== (VARIANT || 'default')) throw new Error(`Expected the ${VARIANT || 'default'} build, got ${built}`);
     await scenario.ready(page);
     await page.waitForTimeout(300);
 
@@ -253,7 +270,9 @@ try {
             .join(' | ')
         : r.expected.length === 0
           ? `nothing reported, as expected for a control (at ${r.navigatedTo})`
-          : `nothing reported (navigated to ${r.navigatedTo}, expected ${r.expected.join(', ')})`;
+          : r.verdict === 'stuck'
+            ? `never navigated: still at ${r.navigatedTo}, expected ${r.expected.join(', ')}`
+            : `nothing reported (navigated to ${r.navigatedTo}, expected ${r.expected.join(', ')})`;
       if (r.offscreen) {
         console.log(`  ${ICON.offscreen} ${r.label.padEnd(22)} page rendered below the fold; fix the scenario's layout`);
         continue;
