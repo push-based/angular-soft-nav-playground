@@ -139,7 +139,6 @@ export function scenarioSnippets(options: { scenariosDir: string; repoRoot: stri
     resolveId: (id) => (id === ID ? resolved : null),
     async load(id) {
       if (id !== resolved) return null;
-      this.addWatchFile(options.scenariosDir);
       const snippets = await snippetsByPath(collectRegions(options.scenariosDir, options.repoRoot));
       // A region shared by several scenarios is one string in the bundle, not one per scenario.
       const html = [...new Set(Object.values(snippets).flatMap((list) => list.map((s) => s.html)))];

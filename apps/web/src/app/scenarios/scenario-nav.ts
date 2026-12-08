@@ -1,7 +1,7 @@
 import { afterNextRender, Component, computed, ElementRef, inject, Injector, output, signal } from '@angular/core';
 import { NavigationEnd, Router, RouterLink, RouterLinkActive } from '@angular/router';
 import { filter, take } from 'rxjs';
-import { result, VERDICTS } from '../results/results';
+import { CURRENT_BUILD, result, tally, VERDICTS, type Verdict } from '../results/results';
 import { SCENARIOS } from './scenarios';
 
 /**
@@ -22,6 +22,16 @@ import { SCENARIOS } from './scenarios';
         [value]="query()"
         (input)="query.set($any($event.target).value)"
       />
+      <p class="legend">
+        Flags show the last run in the {{ build }} build:
+        @for (v of flags; track v) {
+          <span class="key" [title]="verdicts[v].hint">
+            <span class="ui-mark ui-mark--round" [attr.data-verdict]="v" aria-hidden="true">{{ verdicts[v].icon }}</span>
+            {{ verdicts[v].label.toLowerCase() }}
+          </span>
+        }
+        <span class="key">no flag: detected</span>
+      </p>
     </div>
     @for (group of groups(); track group.library) {
       <section>
@@ -125,6 +135,21 @@ import { SCENARIOS } from './scenarios';
       height: var(--space-4);
       font-size: 0.625rem;
     }
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: var(--space-1) var(--space-3);
+      margin: var(--space-2) 0 0;
+      font-size: 0.75rem;
+      line-height: 1rem;
+      color: var(--color-text-muted);
+    }
+    .legend .key {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1);
+    }
     .none {
       padding: 0 var(--space-5);
       font-size: 0.875rem;
@@ -160,6 +185,11 @@ export class ScenarioNav {
   }
 
   protected readonly verdicts = VERDICTS;
+  protected readonly build = CURRENT_BUILD;
+  /** The flags this build's sidebar can show: missed and wrong, plus any others that occur. */
+  protected readonly flags = (['missed', 'wrong', 'offscreen', 'stuck'] as Verdict[]).filter(
+    (v) => v === 'missed' || v === 'wrong' || tally()[v] > 0,
+  );
   protected readonly total = SCENARIOS.length;
   protected readonly query = signal('');
 
