@@ -6337,13 +6337,13 @@
       },
       "T2": {
         "verdict": "wrong",
-        "ok": 3,
+        "ok": 0,
         "total": 4,
         "steps": [
           "wrong",
-          "pass",
-          "pass",
-          "pass"
+          "wrong",
+          "wrong",
+          "wrong"
         ]
       },
       "T3": {
@@ -6392,13 +6392,13 @@
       },
       "G2": {
         "verdict": "wrong",
-        "ok": 3,
+        "ok": 0,
         "total": 4,
         "steps": [
           "wrong",
-          "pass",
-          "pass",
-          "pass"
+          "wrong",
+          "wrong",
+          "wrong"
         ]
       },
       "G3": {
@@ -6545,12 +6545,12 @@
         ]
       },
       "6b": {
-        "verdict": "wrong",
+        "verdict": "stuck",
         "ok": 0,
         "total": 2,
         "steps": [
-          "wrong",
-          "wrong"
+          "stuck",
+          "stuck"
         ]
       },
       "7a": {
@@ -6896,12 +6896,12 @@
         ]
       },
       "F4": {
-        "verdict": "wrong",
+        "verdict": "stuck",
         "ok": 0,
         "total": 2,
         "steps": [
-          "wrong",
-          "wrong"
+          "stuck",
+          "stuck"
         ]
       },
       "F5": {
@@ -7673,14 +7673,14 @@
         ]
       },
       "NO16": {
-        "verdict": "wrong",
+        "verdict": "stuck",
         "ok": 3,
         "total": 4,
         "steps": [
           "pass",
           "pass",
           "pass",
-          "wrong"
+          "stuck"
         ]
       },
       "NO17": {
