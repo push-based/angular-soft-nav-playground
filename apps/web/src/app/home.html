@@ -1,0 +1,130 @@
+<section class="hero">
+  <div>
+    <p class="ui-eyebrow">Soft navigations · {{ chrome }}</p>
+    <h1>Which Angular navigations does Chrome see?</h1>
+    <p class="lead">
+      A playground for the patterns that can hide a soft navigation from Chrome, when the code that
+      calls <code>navigate()</code> no longer runs in a task that started from the user's click.
+    </p>
+  </div>
+
+  <figure class="chain ui-panel">
+    <div class="flow" data-verdict="pass">
+      <span class="step">Click</span>
+      <span class="link" aria-hidden="true"></span>
+      <span class="step">URL change</span>
+      <span class="link" aria-hidden="true"></span>
+      <span class="step">Paint</span>
+      <span class="ui-verdict"><span class="ui-mark ui-mark--round" aria-hidden="true">✓</span>Reported</span>
+    </div>
+    <div class="flow broken" data-verdict="missed">
+      <span class="step">Poll tick</span>
+      <span class="link" aria-hidden="true"></span>
+      <span class="step">URL change</span>
+      <span class="link" aria-hidden="true"></span>
+      <span class="step">Paint</span>
+      <span class="ui-verdict"><span class="ui-mark ui-mark--round" aria-hidden="true">✕</span>Missed</span>
+    </div>
+    <figcaption>
+      Chrome links the URL change and the paint to the click through the async work that descends
+      from it. When <code>navigate()</code> runs in a task that existed before the click, such as a
+      poll, the chain breaks and nothing is reported.
+    </figcaption>
+  </figure>
+</section>
+
+<section class="ui-stats" [attr.aria-label]="'Results in the ' + build + ' build'">
+  @for (s of stats; track s.label) {
+    <div class="ui-stat ui-panel" [attr.data-verdict]="s.verdict">
+      <p class="ui-stat-label">
+        @if (s.verdict) {
+          <span class="ui-mark ui-mark--round" aria-hidden="true">{{ verdicts[s.verdict].icon }}</span>
+        }
+        {{ s.label }}
+      </p>
+      <p class="ui-stat-value">{{ s.value }}</p>
+      <p class="ui-stat-note">{{ s.verdict ? build + ' build' : builds.length + ' builds each' }}</p>
+    </div>
+  }
+</section>
+
+<section class="results">
+  <header class="results-head">
+    <div>
+      <h2>Results by scenario</h2>
+      <p class="sub">The last matrix run, one column per build. Click a scenario to try it.</p>
+    </div>
+    <div class="ui-toggle" role="group" aria-label="Which scenarios to show">
+      <button type="button" [attr.aria-pressed]="!problemsOnly()" (click)="problemsOnly.set(false)">All</button>
+      <button type="button" [attr.aria-pressed]="problemsOnly()" (click)="problemsOnly.set(true)">
+        Not detected somewhere
+      </button>
+    </div>
+  </header>
+
+  <ul class="legend">
+    @for (v of legend; track v[0]) {
+      <li [attr.data-verdict]="v[0]">
+        <span class="ui-mark" aria-hidden="true">{{ v[1].icon }}</span>{{ v[1].label }}
+        <span class="hint">{{ v[1].hint }}</span>
+      </li>
+    }
+  </ul>
+
+  @for (g of groups(); track g.library) {
+    <div class="lib ui-panel">
+      <table>
+        <caption>
+          <span class="lib-name">{{ g.library }}</span>
+          <span class="lib-score">{{ g.passing }}/{{ g.total }} detected in {{ build }}</span>
+        </caption>
+        <thead>
+          <tr>
+            <th scope="col" class="id-col">ID</th>
+            <th scope="col">Scenario</th>
+            @for (b of builds; track b.id) {
+              <th scope="col" class="cell" [class.this]="b.id === build" [title]="b.id">{{ b.short }}</th>
+            }
+          </tr>
+        </thead>
+        <tbody>
+          @for (s of g.rows; track s.path) {
+            <tr>
+              <td class="id-col"><span class="ui-id">{{ s.id }}</span></td>
+              <td>
+                <a class="title" [routerLink]="'/scenarios/' + s.path">{{ s.title }}</a>
+              </td>
+              @for (c of s.cells; track $index) {
+                <td class="cell" [class.this]="builds[$index].id === build">
+                  @if (c) {
+                    <span
+                      class="ui-mark"
+                      [attr.data-verdict]="c.verdict"
+                      [title]="builds[$index].id + ': ' + verdicts[c.verdict].label + ' ' + c.ok + '/' + c.total"
+                      >{{ verdicts[c.verdict].icon }}</span
+                    >
+                  } @else {
+                    <span class="ui-mark ui-mark--empty" title="Not run">–</span>
+                  }
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</section>
+
+<section class="dims">
+  <h2>What the matrix covers</h2>
+  <ul>
+    @for (d of dimensions; track d.id) {
+      <li class="ui-panel">
+        <span class="dim-id">{{ d.id }}</span>
+        <h3>{{ d.title }}</h3>
+        <p>{{ d.body }}</p>
+      </li>
+    }
+  </ul>
+</section>

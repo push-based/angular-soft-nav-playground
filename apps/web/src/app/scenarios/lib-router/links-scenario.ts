@@ -59,12 +59,6 @@ export interface LinksOptions {
       }
     </app-scenario-shell>
   `,
-  styles: `
-    .active {
-      --btn-bg: var(--color-primary-100);
-      --btn-color: var(--color-primary-700);
-    }
-  `,
 })
 export class LinksScenario {
   private readonly data = inject(ActivatedRoute).snapshot.data;

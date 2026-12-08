@@ -20,10 +20,6 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
     :host {
       display: contents;
     }
-    .active {
-      --btn-bg: var(--color-primary-100);
-      --btn-color: var(--color-primary-700);
-    }
   `,
 })
 export class ScenarioLinks {

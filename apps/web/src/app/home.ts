@@ -1,8 +1,9 @@
-import { Component } from '@angular/core';
+import { Component, computed, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { BUILDS, CHROME_VERSION, CURRENT_BUILD, result, tally, VERDICTS, type Verdict } from './results/results';
 import { SCENARIOS } from './scenarios/scenarios';
 
-/** The dimensions the scenario matrix will cover. Scenarios aren't built yet. */
+/** The dimensions the scenario matrix covers. */
 const DIMENSIONS = [
   { id: 'A', title: 'Change detection', body: 'zone.js and zoneless.' },
   {
@@ -27,98 +28,62 @@ const DIMENSIONS = [
   },
 ];
 
+/** Column headers for the builds, short enough for a narrow column. */
+const SHORT: Record<string, string> = {
+  default: 'default',
+  zone: 'zone',
+  'eager-url': 'eager',
+  'view-transitions': 'vt',
+  'platform-navigation': 'nav api',
+};
+
 @Component({
   selector: 'app-home',
   imports: [RouterLink],
-  template: `
-    <p class="text-subtitle eyebrow">Soft navigations</p>
-    <h1 class="text-hero-title">Which Angular navigations does Chrome see?</h1>
-    <p class="text-lead lead">
-      A playground for the patterns that can hide a soft navigation from Chrome, when the code that
-      calls <code>navigate()</code> no longer runs in a task that started from the user's click.
-    </p>
-
-    <h2 class="text-section-title section">Scenarios</h2>
-    <div class="groups">
-      @for (group of groups; track group.library) {
-        <section>
-          <h3 class="text-card-title group-title">{{ group.library }}</h3>
-          <ul class="scenarios">
-            @for (s of group.scenarios; track s.path) {
-              <li>
-                <a class="pb-btn pb-btn-tertiary" [routerLink]="'/scenarios/' + s.path"
-                  >{{ s.id }} · {{ s.title }} <span class="pb-arrow" aria-hidden="true">→</span></a
-                >
-              </li>
-            }
-          </ul>
-        </section>
-      }
-    </div>
-
-    <h2 class="text-section-title section">What the matrix will cover</h2>
-    <ul class="dimensions">
-      @for (d of dimensions; track d.id) {
-        <li class="pb-card">
-          <p class="text-subtitle eyebrow">{{ d.id }}</p>
-          <h2 class="pb-card-title">{{ d.title }}</h2>
-          <p class="pb-card-body">{{ d.body }}</p>
-        </li>
-      }
-    </ul>
-  `,
-  styles: `
-    h1 {
-      margin: 0;
-      color: var(--color-text-heading);
-    }
-    .eyebrow {
-      margin: 0 0 var(--space-2);
-      color: var(--color-brand);
-    }
-    .lead {
-      max-width: 44rem;
-      margin: var(--space-4) 0 0;
-      color: var(--color-text-muted);
-    }
-    .section {
-      margin: var(--space-12) 0 var(--space-6);
-      color: var(--color-text-heading);
-    }
-    .groups {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
-      gap: var(--space-8) var(--space-12);
-    }
-    .group-title {
-      margin: 0 0 var(--space-3);
-      color: var(--color-text-heading);
-    }
-    .scenarios {
-      display: grid;
-      gap: var(--space-3);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .dimensions {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
-      gap: var(--space-6);
-      margin: 0;
-      padding: 0;
-      list-style: none;
-    }
-    .dimensions .pb-card {
-      max-width: none;
-    }
-  `,
+  templateUrl: './home.html',
+  styleUrl: './home.css',
 })
 export class Home {
-  /** Scenarios grouped by library, in the order each library first appears. */
-  protected readonly groups = [...new Set(SCENARIOS.map((s) => s.library))].map((library) => ({
-    library,
-    scenarios: SCENARIOS.filter((s) => s.library === library),
-  }));
+  protected readonly chrome = CHROME_VERSION;
+  protected readonly build = CURRENT_BUILD;
+  protected readonly verdicts = VERDICTS;
+  protected readonly legend = Object.entries(VERDICTS) as [Verdict, (typeof VERDICTS)[Verdict]][];
   protected readonly dimensions = DIMENSIONS;
+  protected readonly builds = BUILDS.map((b) => ({ id: b, short: SHORT[b] ?? b }));
+
+  private readonly counts = tally();
+  protected readonly stats = [
+    { label: 'Scenarios', value: SCENARIOS.length, verdict: null },
+    { label: VERDICTS.pass.label, value: this.counts.pass, verdict: 'pass' },
+    { label: VERDICTS.missed.label, value: this.counts.missed, verdict: 'missed' },
+    {
+      label: VERDICTS.wrong.label,
+      value: this.counts.wrong + this.counts.stuck + this.counts.offscreen,
+      verdict: 'wrong',
+    },
+  ] as const;
+
+  /** Only show scenarios where some build didn't pass. */
+  protected readonly problemsOnly = signal(false);
+
+  private readonly rows = SCENARIOS.map((s) => {
+    const cells = BUILDS.map((b) => result(s.id, b));
+    return { ...s, cells, problem: cells.some((c) => c && c.verdict !== 'pass') };
+  });
+
+  /** Scenarios grouped by library, in the order each library first appears. */
+  protected readonly groups = computed(() => {
+    const rows = this.problemsOnly() ? this.rows.filter((r) => r.problem) : this.rows;
+    return [...new Set(this.rows.map((s) => s.library))]
+      .map((library) => {
+        const all = this.rows.filter((s) => s.library === library);
+        return {
+          library,
+          total: all.length,
+          passing: all.filter((s) => result(s.id)?.verdict === 'pass').length,
+          rows: rows.filter((s) => s.library === library),
+        };
+      })
+      .filter((g) => g.rows.length);
+  });
 }

@@ -1,12 +1,32 @@
-<header class="shell-header">
-  <a class="brand" routerLink="/">
-    <img src="/pushbased-logo.svg" alt="PushBased" width="96" height="32" />
-    <span class="text-card-title">Angular soft-nav playground</span>
-  </a>
-</header>
+<div class="ui-app" [attr.data-nav-open]="navOpen() ? '' : null">
+  <header class="ui-header">
+    <button
+      type="button"
+      class="pb-btn pb-btn-ghost ui-menu-toggle"
+      [attr.aria-expanded]="navOpen()"
+      aria-controls="scenario-nav"
+      (click)="navOpen.set(!navOpen())"
+    >
+      Scenarios
+    </button>
+    <a class="brand" routerLink="/">
+      <img src="/pushbased-logo.svg" alt="PushBased" width="96" height="32" />
+      <span class="divider" aria-hidden="true"></span>
+      <span class="name">Angular soft-nav playground</span>
+    </a>
+    <div class="build">
+      <span class="ui-chip ui-chip--brand" title="The build variant, from apps/web/src/variant.ts">build · {{ build }}</span>
+      <span class="ui-chip ui-chip--outline ui-hide-sm">{{ changeDetection }}</span>
+    </div>
+  </header>
 
-<main class="shell-main">
-  <router-outlet />
-</main>
+  <nav id="scenario-nav" class="ui-nav" aria-label="Scenarios">
+    <app-scenario-nav (picked)="navOpen.set(false)" />
+  </nav>
 
-<app-soft-nav-panel />
+  <main class="ui-main">
+    <router-outlet />
+  </main>
+
+  <app-soft-nav-panel class="ui-inspector" />
+</div>

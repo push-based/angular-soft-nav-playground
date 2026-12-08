@@ -53,10 +53,6 @@ import { ScenarioShell } from '../scenario-shell';
     .tabs {
       padding: 0;
     }
-    .active {
-      --btn-bg: var(--color-primary-100);
-      --btn-color: var(--color-primary-700);
-    }
   `,
 })
 export class QueryTabsScenario {

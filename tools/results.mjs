@@ -1,4 +1,5 @@
-// Merges matrix logs into RESULTS.md: one row per scenario, one column per build.
+// Merges matrix logs into RESULTS.md (one row per scenario, one column per build) and
+// results/summary.json, the same data for the app's result views.
 //
 //   node tools/matrix.mjs > results/default.txt
 //   VARIANT=zone node tools/matrix.mjs > results/zone.txt
@@ -66,4 +67,24 @@ for (const library of libraries) {
   out.push('');
 }
 writeFileSync(`${root}RESULTS.md`, out.join('\n'));
+
+// The same results as data, for the app's results views (apps/web/src/app/results/results.ts).
+const STEP = { '✅': 'pass', '❌': 'missed', '⚠️': 'wrong', '🚫': 'offscreen', '💥': 'stuck' };
+const VERDICT = { '✅': 'pass', '❌': 'missed', '⚠️': 'wrong', '🚫': 'offscreen', '💥': 'stuck' };
+const summary = {
+  chrome: (readFileSync(`${dir}${builds[0]}.txt`, 'utf8').split('\n')[0] ?? '').replace(/ · http.*/, ''),
+  builds,
+  results: Object.fromEntries(
+    builds.map((b) => [
+      b,
+      Object.fromEntries(
+        Object.entries(results[b]).map(([id, r]) => [
+          id,
+          { verdict: VERDICT[[...cell(r)][0]] ?? 'wrong', ok: r.ok, total: r.total, steps: r.icons.map((i) => STEP[i]) },
+        ]),
+      ),
+    ]),
+  ),
+};
+writeFileSync(`${dir}summary.json`, JSON.stringify(summary, null, 2) + '\n');
 console.log(`RESULTS.md: ${scenarios.length} scenarios × ${builds.length} builds (${builds.join(', ')})`);

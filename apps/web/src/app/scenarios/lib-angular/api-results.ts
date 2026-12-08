@@ -24,11 +24,6 @@ const APIS = [
     .muted {
       color: var(--color-text-muted);
     }
-    .results {
-      columns: 3 12rem;
-      margin: 0;
-      padding-left: var(--space-5);
-    }
   `,
 })
 export class ApiResults {

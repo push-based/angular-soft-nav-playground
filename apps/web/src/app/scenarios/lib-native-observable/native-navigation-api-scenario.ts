@@ -45,10 +45,6 @@ const pageIn = (url: string): string | undefined => {
     }
   `,
   styles: `
-    .active {
-      --btn-bg: var(--color-primary-100);
-      --btn-color: var(--color-primary-700);
-    }
     .warning {
       color: var(--color-error-600);
     }

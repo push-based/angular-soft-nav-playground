@@ -61,11 +61,6 @@ const API = [
     .warning {
       color: var(--color-error-600);
     }
-    .results {
-      columns: 3 12rem;
-      margin: 0;
-      padding-left: var(--space-5);
-    }
   `,
 })
 export class NativeSearchScenario {
