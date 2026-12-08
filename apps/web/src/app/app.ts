@@ -1,8 +1,9 @@
+import { DOCUMENT } from '@angular/common';
 import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
-import { CURRENT_BUILD } from './results/results';
+import { BUILDS, CURRENT_BUILD, deploymentOf } from './results/results';
 import { ScenarioCode } from './scenarios/scenario-code';
 import { ScenarioNav } from './scenarios/scenario-nav';
 import { SoftNavPanel } from './soft-nav/soft-nav-panel';
@@ -19,6 +20,8 @@ export class App {
   /** The scenario list on narrow screens, where it slides over the page. */
   protected readonly navOpen = signal(false);
   protected readonly build = CURRENT_BUILD;
+  protected readonly builds = BUILDS;
+  private readonly document = inject(DOCUMENT);
   protected readonly changeDetection = VARIANT === 'zone' ? 'zone.js' : 'zoneless';
 
   private readonly router = inject(Router);
@@ -34,4 +37,10 @@ export class App {
    * changes when the scenario does: navigating inside a scenario must not repaint the shell.
    */
   protected readonly scenarioPath = computed(() => /^\/scenarios\/([^/?#(]+)/.exec(this.url())?.[1] ?? null);
+
+  /** Opens the current page in another build's deployment. */
+  protected openIn(build: string): void {
+    const { pathname, search, hash } = this.document.location;
+    this.document.location.assign(deploymentOf(build) + pathname + search + hash);
+  }
 }

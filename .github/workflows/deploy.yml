@@ -1,4 +1,5 @@
-# Deploys the default build to Cloudflare Workers (wrangler.jsonc) on every push to main.
+# Deploys every build to Cloudflare Workers (wrangler.jsonc) on every push to main: the default
+# build to angular-soft-nav-playground, each variant to angular-soft-nav-playground-<variant>.
 # Needs the repository secrets CLOUDFLARE_API_TOKEN (an "Edit Cloudflare Workers" API token) and
 # CLOUDFLARE_ACCOUNT_ID.
 name: Deploy
@@ -8,20 +9,12 @@ on:
     branches: [main]
   workflow_dispatch:
 
-# One deploy at a time; a newer push waits for the running one instead of cancelling it mid-deploy.
-concurrency:
-  group: deploy
-  cancel-in-progress: false
-
 permissions:
   contents: read
 
 jobs:
-  deploy:
+  test:
     runs-on: ubuntu-latest
-    environment:
-      name: production
-      url: ${{ steps.deploy.outputs.url }}
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -30,10 +23,35 @@ jobs:
           cache: npm
       - run: npm ci
       - run: npm test
+
+  deploy:
+    needs: test
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        build: [default, zone, eager-url, view-transitions, platform-navigation]
+    # One deploy per build at a time; a newer push waits for the running one instead of cancelling
+    # it mid-deploy.
+    concurrency:
+      group: deploy-${{ matrix.build }}
+      cancel-in-progress: false
+    environment:
+      name: ${{ matrix.build == 'default' && 'production' || format('production-{0}', matrix.build) }}
+      url: ${{ steps.deploy.outputs.url }}
+    env:
+      VARIANT: ${{ matrix.build != 'default' && matrix.build || '' }}
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
       - run: npm run build:cloudflare
       - id: deploy
         run: |
-          npx wrangler deploy | tee deploy.log
+          npx wrangler deploy ${VARIANT:+--env "$VARIANT"} | tee deploy.log
           echo "url=$(grep -oE 'https://[^ ]+\.workers\.dev' deploy.log | head -1)" >> "$GITHUB_OUTPUT"
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}

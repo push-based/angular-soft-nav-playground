@@ -15,7 +15,19 @@
       <span class="name">Angular soft-nav playground</span>
     </a>
     <div class="build">
-      <span class="ui-chip ui-chip--brand" title="The build variant, from apps/web/src/variant.ts">build · {{ build }}</span>
+      <!-- Static once rendered: it reads the URL only when a build is picked, never on navigation. -->
+      <label
+        class="ui-chip ui-chip--brand ui-build-switch"
+        title="Open this page in another build. Each build is its own deployment (apps/web/src/variant.ts)."
+      >
+        <span class="ui-hide-sm">build ·</span>
+        <select aria-label="Build" (change)="openIn($any($event.target).value)">
+          @for (b of builds; track b) {
+            <option [value]="b" [selected]="b === build">{{ b }}</option>
+          }
+        </select>
+        <span aria-hidden="true">▾</span>
+      </label>
       <span class="ui-chip ui-chip--outline ui-hide-sm">{{ changeDetection }}</span>
     </div>
   </header>
