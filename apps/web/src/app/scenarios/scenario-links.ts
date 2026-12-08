@@ -6,6 +6,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
   selector: 'app-scenario-links',
   imports: [RouterLink, RouterLinkActive],
   template: `
+    <!-- #region snippet: router-link -->
     @for (page of pages(); track page) {
       <a
         class="pb-btn pb-btn-ghost"
@@ -15,6 +16,7 @@ import { RouterLink, RouterLinkActive } from '@angular/router';
         >Page {{ page.toUpperCase() }}</a
       >
     }
+    <!-- #endregion -->
   `,
   styles: `
     :host {

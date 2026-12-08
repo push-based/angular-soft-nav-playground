@@ -28,13 +28,14 @@ export const paymentFeature = createFeature({
   ),
 });
 
+// #region snippet: polling-click-ngrx
 /** 5c. The effect starts a poll for each Pay action: timer(0, 500) → status → first(done). */
 export const payAndPoll = createEffect(
   (actions$ = inject(Actions), http = inject(HttpClient)) =>
     actions$.pipe(
       ofType(PaymentActions.pay),
       switchMap(({ url, readyAt }) =>
-        timer(0, 500).pipe(
+        timer(0, 500).pipe( // snippet: highlight
           switchMap(() => http.get<JobStatus>(statusUrl(readyAt))),
           first((status) => status.done),
           map(() => PaymentActions.confirmed({ url })),
@@ -43,7 +44,9 @@ export const payAndPoll = createEffect(
     ),
   { functional: true },
 );
+// #endregion
 
+// #region snippet: polling-background-ngrx
 /**
  * 5d. A poll that starts with the app (ROOT_EFFECTS_INIT) and checks the store's pending payment
  * every second. Browser only: an endless interval on the server would keep SSR from finishing.
@@ -59,8 +62,8 @@ export const backgroundStatusPoll = createEffect(
       ? EMPTY
       : actions$.pipe(
           ofType(ROOT_EFFECTS_INIT),
-          switchMap(() => interval(1000)),
-          concatLatestFrom(() => store.select(paymentFeature.selectPending)),
+          switchMap(() => interval(1000)), // snippet: highlight
+          concatLatestFrom(() => store.select(paymentFeature.selectPending)), // snippet: highlight
           map(([, pending]) => pending),
           filter((pending) => pending !== null),
           exhaustMap((pending) =>
@@ -72,15 +75,18 @@ export const backgroundStatusPoll = createEffect(
         ),
   { functional: true },
 );
+// #endregion
 
+// #region snippet: polling-click-ngrx, polling-background-ngrx
 /** Both: navigate when the payment is confirmed. */
 export const navigateOnConfirmed = createEffect(
   (actions$ = inject(Actions), router = inject(Router)) =>
     actions$.pipe(
       ofType(PaymentActions.confirmed),
-      tap(({ url }) => void router.navigateByUrl(url)),
+      tap(({ url }) => void router.navigateByUrl(url)), // snippet: highlight
     ),
   { functional: true, dispatch: false },
 );
+// #endregion
 
 export const paymentEffects = { payAndPoll, backgroundStatusPoll, navigateOnConfirmed };

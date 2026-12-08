@@ -19,19 +19,21 @@ export const SaveStore = signalStore(
     setTarget(target: string): void {
       patchState(store, { target });
     },
+    // #region snippet: ngrx-rx-method-call
     saveThenGo: rxMethod<string | null>(
       pipe(
         filter((url): url is string => url !== null),
-        exhaustMap((url) =>
+        exhaustMap((url) => // snippet: highlight
           http.get('/api/slow?ms=300').pipe(
             tapResponse({
-              next: () => void router.navigateByUrl(url),
+              next: () => void router.navigateByUrl(url), // snippet: highlight
               error: console.error,
             }),
           ),
         ),
       ),
     ),
+    // #endregion
   })),
 );
 
@@ -71,9 +73,11 @@ export class RxMethodScenario {
     if (this.input === 'signal') this.store.saveThenGo(this.store.target);
   }
 
+  // #region snippet: ngrx-rx-method-call
   protected save(page: string): void {
     const url = `/scenarios/${this.path}/${page}`;
     if (this.input === 'signal') this.store.setTarget(url);
-    else this.store.saveThenGo(url);
+    else this.store.saveThenGo(url); // snippet: highlight
   }
+  // #endregion
 }

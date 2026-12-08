@@ -272,22 +272,25 @@ export const HOPS: Record<string, Hop | PreparedHop> = {
     document.startViewTransition(() => navigate());
   },
 
+  // #region snippet: async-interval-flag
   /** A poll started at init. The click only sets the flag; the next tick navigates. */
   'interval-flag': {
     prepare() {
       let pending: Navigate | undefined;
-      const id = setInterval(() => {
+      const id = setInterval(() => { // snippet: highlight
         const navigate = pending;
         pending = undefined;
         navigate?.();
       }, POLL_MS);
       return {
-        hop: (navigate) => (pending = navigate),
+        hop: (navigate) => (pending = navigate), // snippet: highlight
         stop: () => clearInterval(id),
       };
     },
   },
+  // #endregion
 
+  // #region snippet: async-interval-promise
   /** A poll started at init resolves the Promise the click awaits. */
   'interval-promise': {
     prepare() {
@@ -299,27 +302,30 @@ export const HOPS: Record<string, Hop | PreparedHop> = {
       }, POLL_MS);
       return {
         hop: async (navigate) => {
-          await new Promise<void>((resolve) => waiting.push(resolve));
-          navigate();
+          await new Promise<void>((resolve) => waiting.push(resolve)); // snippet: highlight
+          navigate(); // snippet: highlight
         },
         stop: () => clearInterval(id),
       };
     },
   },
+  // #endregion
 
+  // #region snippet: async-interval-callback
   /** A poll started at init calls back the listeners the click registered, once each. */
   'interval-callback': {
     prepare() {
       let listeners: Navigate[] = [];
-      const id = setInterval(() => {
+      const id = setInterval(() => { // snippet: highlight
         const due = listeners;
         listeners = [];
         for (const listener of due) listener();
       }, POLL_MS);
       return {
-        hop: (navigate) => void listeners.push(navigate),
+        hop: (navigate) => void listeners.push(navigate), // snippet: highlight
         stop: () => clearInterval(id),
       };
     },
   },
+  // #endregion
 };

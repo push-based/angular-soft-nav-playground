@@ -1,5 +1,13 @@
 import { defineConfig } from 'vite';
+import { fileURLToPath } from 'node:url';
 import { ngp } from '@push-based/vite-plugin-ngp';
+import { scenarioSnippets } from './vite/scenario-snippets.ts';
+
+/** The code shown below each scenario (vite/scenario-snippets.ts). */
+const snippets = scenarioSnippets({
+  scenariosDir: fileURLToPath(new URL('./src/app/scenarios', import.meta.url)),
+  repoRoot: fileURLToPath(new URL('../..', import.meta.url)),
+});
 
 /**
  * App-wide settings the matrix compares, one build each. `VARIANT=zone npm run build` builds into
@@ -17,6 +25,7 @@ export default defineConfig({
   define: { __VARIANT__: JSON.stringify(variant) },
   build: { outDir: variant ? `dist-${variant}` : 'dist' },
   plugins: [
+    snippets,
     ngp({
       // Renders every page with src/main.server.ts, in the dev server and in `vite build`.
       ssr: true,

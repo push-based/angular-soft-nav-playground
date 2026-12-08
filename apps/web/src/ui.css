@@ -494,3 +494,91 @@ ul.results code {
     transition-duration: 1ms !important;
   }
 }
+
+/* ---------- Scenario code (app-scenario-code) ---------- */
+
+.ui-code {
+  /* Token colors for the tk-* classes on Shiki's output (vite/scenario-snippets.ts). */
+  --code-foreground: var(--color-neutral-100);
+  --code-background: var(--color-neutral-950);
+  --code-token-keyword: var(--color-secondary-300);
+  --code-token-function: var(--color-primary-300);
+  --code-token-constant: var(--color-warning-300);
+  --code-token-string: var(--color-success-300);
+  --code-token-string-expression: var(--color-success-300);
+  --code-token-parameter: var(--color-neutral-200);
+  --code-token-punctuation: var(--color-neutral-400);
+  --code-token-comment: var(--color-neutral-500);
+  --code-token-link: var(--color-info-300);
+  display: grid;
+  gap: var(--space-4);
+  margin-top: var(--space-8);
+}
+
+.ui-code-head p {
+  margin: var(--space-1) 0 0;
+  color: var(--color-neutral-600);
+  font-size: 0.875rem;
+}
+
+.ui-code-block {
+  margin: 0;
+  border-radius: var(--radius-xl);
+  overflow: hidden;
+  background: var(--code-background);
+  box-shadow: var(--shadow-sm);
+}
+
+.ui-code-block figcaption {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-2);
+  padding: var(--space-2) var(--space-4);
+  border-bottom: 1px solid var(--color-neutral-800);
+  font-size: 0.75rem;
+  color: var(--color-neutral-400);
+}
+
+.ui-code-block figcaption code {
+  font-family: var(--font-mono);
+  overflow-wrap: anywhere;
+}
+
+.ui-code-block figcaption a {
+  color: var(--color-primary-300);
+}
+
+.ui-code-body pre {
+  margin: 0;
+  background: var(--code-background);
+  color: var(--code-foreground);
+  padding: var(--space-3) 0;
+  overflow-x: auto;
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+}
+
+.ui-code-body .tk-keyword { color: var(--code-token-keyword); }
+.ui-code-body .tk-function { color: var(--code-token-function); }
+.ui-code-body .tk-constant { color: var(--code-token-constant); }
+.ui-code-body .tk-string,
+.ui-code-body .tk-string-expression { color: var(--code-token-string); }
+.ui-code-body .tk-parameter { color: var(--code-token-parameter); }
+.ui-code-body .tk-punctuation { color: var(--code-token-punctuation); }
+.ui-code-body .tk-comment { color: var(--code-token-comment); }
+.ui-code-body .tk-link { color: var(--code-token-link); }
+.ui-code-body .tk-italic { font-style: italic; }
+
+.ui-code-body .line {
+  display: inline-block;
+  min-width: 100%;
+  padding: 0 var(--space-4);
+  border-left: 3px solid transparent;
+}
+
+.ui-code-body .line.highlight {
+  background: color-mix(in srgb, var(--color-primary-500) 18%, transparent);
+  border-left-color: var(--color-primary-400);
+}

@@ -21,11 +21,12 @@ export class BackgroundStatusPoll {
   private pending: Pending | null = null;
   private started = false;
 
+  // #region snippet: polling-background
   /** Called once, in the browser, when the app starts. */
   start(): void {
     if (this.started) return;
     this.started = true;
-    interval(1000)
+    interval(1000) // snippet: highlight
       .pipe(
         map(() => this.pending),
         filter((pending): pending is Pending => pending !== null),
@@ -39,12 +40,13 @@ export class BackgroundStatusPoll {
       .subscribe((pending) => {
         if (this.pending !== pending) return;
         this.pending = null;
-        void this.router.navigateByUrl(pending.url);
+        void this.router.navigateByUrl(pending.url); // snippet: highlight
       });
   }
 
   /** What the click calls: navigate to `url` once the job it started is done. */
   navigateWhenDone(url: string): void {
-    this.pending = { url, readyAt: Date.now() + JOB_MS };
+    this.pending = { url, readyAt: Date.now() + JOB_MS }; // snippet: highlight
   }
+  // #endregion
 }

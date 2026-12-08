@@ -45,6 +45,7 @@ export class RxStateConnectHttpScenario {
   private readonly route = inject(ActivatedRoute);
   protected readonly pages = ['a', 'b', 'c'];
 
+  // #region snippet: rx-angular-connect-http
   protected readonly actions = rxActions<{ load: string }>();
 
   private readonly state = rxState<{ order: { page: string; servedAt: string } | null }>(
@@ -54,7 +55,7 @@ export class RxStateConnectHttpScenario {
         'order',
         this.actions.load$.pipe(
           switchMap((page) =>
-            this.http.get<Slow>('/api/slow?ms=300').pipe(map(({ servedAt }) => ({ page, servedAt }))),
+            this.http.get<Slow>('/api/slow?ms=300').pipe(map(({ servedAt }) => ({ page, servedAt }))), // snippet: highlight
           ),
         ),
       );
@@ -64,9 +65,10 @@ export class RxStateConnectHttpScenario {
   private readonly effects = rxEffects(({ register }) => {
     register(
       this.state.select('order').pipe(filter((order) => order !== null)),
-      ({ page }) => void this.router.navigate([page], { relativeTo: this.route }),
+      ({ page }) => void this.router.navigate([page], { relativeTo: this.route }), // snippet: highlight
     );
   });
+  // #endregion
 }
 
 /**
@@ -96,16 +98,17 @@ export class RxStateConnectPollScenario {
   private readonly isBrowser = isPlatformBrowser(inject(PLATFORM_ID));
   protected readonly pages = ['a', 'b', 'c'];
 
+  // #region snippet: rx-angular-connect-poll
   protected readonly actions = rxActions<{ pay: Job }>();
 
   private readonly state = rxState<{ pending: Job | null; confirmed: Job | null }>(
     ({ set, connect, select }) => {
       set({ pending: null, confirmed: null });
-      connect('pending', this.actions.pay$);
+      connect('pending', this.actions.pay$); // snippet: highlight
       connect(
         !this.isBrowser
           ? EMPTY
-          : interval(1000).pipe(
+          : interval(1000).pipe( // snippet: highlight
               withLatestFrom(select('pending')),
               map(([, pending]) => pending),
               filter((pending) => pending !== null),
@@ -123,11 +126,12 @@ export class RxStateConnectPollScenario {
   private readonly effects = rxEffects(({ register }) => {
     register(
       this.state.select('confirmed').pipe(filter((job) => job !== null)),
-      ({ page }) => void this.router.navigate([page], { relativeTo: this.route }),
+      ({ page }) => void this.router.navigate([page], { relativeTo: this.route }), // snippet: highlight
     );
   });
 
   protected pay(page: string): void {
     this.actions.pay({ page, readyAt: Date.now() + JOB_MS });
   }
+  // #endregion
 }

@@ -27,6 +27,9 @@
 
   <main class="ui-main">
     <router-outlet />
+    @if (scenarioPath(); as path) {
+      <app-scenario-code [path]="path" />
+    }
   </main>
 
   <app-soft-nav-panel class="ui-inspector" />

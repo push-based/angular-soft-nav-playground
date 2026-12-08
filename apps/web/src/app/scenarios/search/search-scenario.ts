@@ -64,13 +64,15 @@ export class SearchScenario {
     OPERATORS.filter((op) => op.toLowerCase().includes(this.query().toLowerCase())),
   );
 
+  // #region snippet: search-debounced, search-every-key
   constructor() {
     const debounce: OperatorFunction<string, string> =
-      this.debounceMs > 0 ? debounceTime(this.debounceMs) : (source) => source;
+      this.debounceMs > 0 ? debounceTime(this.debounceMs) : (source) => source; // snippet: highlight
     this.typed$
       .pipe(debounce, distinctUntilChanged(), takeUntilDestroyed(inject(DestroyRef)))
       .subscribe((q) => {
-        void this.router.navigate([], { relativeTo: this.route, queryParams: { q: q || null } });
+        void this.router.navigate([], { relativeTo: this.route, queryParams: { q: q || null } }); // snippet: highlight
       });
   }
+  // #endregion
 }

@@ -1,13 +1,16 @@
-import { Component, signal } from '@angular/core';
-import { RouterLink, RouterOutlet } from '@angular/router';
+import { Component, computed, inject, signal } from '@angular/core';
+import { toSignal } from '@angular/core/rxjs-interop';
+import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
+import { filter, map } from 'rxjs';
 import { CURRENT_BUILD } from './results/results';
+import { ScenarioCode } from './scenarios/scenario-code';
 import { ScenarioNav } from './scenarios/scenario-nav';
 import { SoftNavPanel } from './soft-nav/soft-nav-panel';
 import { VARIANT } from '../variant';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterOutlet, ScenarioNav, SoftNavPanel],
+  imports: [RouterLink, RouterOutlet, ScenarioCode, ScenarioNav, SoftNavPanel],
   templateUrl: './app.html',
   host: { '(document:keydown.escape)': 'navOpen.set(false)' },
   styleUrl: './app.css',
@@ -17,4 +20,18 @@ export class App {
   protected readonly navOpen = signal(false);
   protected readonly build = CURRENT_BUILD;
   protected readonly changeDetection = VARIANT === 'zone' ? 'zone.js' : 'zoneless';
+
+  private readonly router = inject(Router);
+  private readonly url = toSignal(
+    this.router.events.pipe(
+      filter((e) => e instanceof NavigationEnd),
+      map((e) => e.urlAfterRedirects),
+    ),
+    { initialValue: this.router.url },
+  );
+  /**
+   * The open scenario's path, for its code below the page. A computed of the URL, so it only
+   * changes when the scenario does: navigating inside a scenario must not repaint the shell.
+   */
+  protected readonly scenarioPath = computed(() => /^\/scenarios\/([^/?#(]+)/.exec(this.url())?.[1] ?? null);
 }

@@ -20,7 +20,9 @@ export class PollingBackgroundScenario {
   protected readonly pages = ['a', 'b', 'c'];
   private readonly poll = inject(BackgroundStatusPoll);
 
+  // #region snippet: polling-background
   protected pay(page: string): void {
-    this.poll.navigateWhenDone(`/scenarios/polling-background/${page}`);
+    this.poll.navigateWhenDone(`/scenarios/polling-background/${page}`); // snippet: highlight
   }
+  // #endregion
 }
