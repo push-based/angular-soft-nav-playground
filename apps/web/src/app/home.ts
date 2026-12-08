@@ -1,4 +1,6 @@
 import { Component } from '@angular/core';
+import { RouterLink } from '@angular/router';
+import { SCENARIOS } from './scenarios/scenarios';
 
 /** The dimensions the scenario matrix will cover. Scenarios aren't built yet. */
 const DIMENSIONS = [
@@ -27,6 +29,7 @@ const DIMENSIONS = [
 
 @Component({
   selector: 'app-home',
+  imports: [RouterLink],
   template: `
     <p class="text-subtitle eyebrow">Soft navigations</p>
     <h1 class="text-hero-title">Which Angular navigations does Chrome see?</h1>
@@ -35,6 +38,18 @@ const DIMENSIONS = [
       calls <code>navigate()</code> no longer runs in a task that started from the user's click.
     </p>
 
+    <h2 class="text-section-title section">Scenarios</h2>
+    <ul class="scenarios">
+      @for (s of scenarios; track s.path) {
+        <li>
+          <a class="pb-btn pb-btn-tertiary" [routerLink]="'/scenarios/' + s.path"
+            >{{ s.id }} · {{ s.title }} <span class="pb-arrow" aria-hidden="true">→</span></a
+          >
+        </li>
+      }
+    </ul>
+
+    <h2 class="text-section-title section">What the matrix will cover</h2>
     <ul class="dimensions">
       @for (d of dimensions; track d.id) {
         <li class="pb-card">
@@ -56,8 +71,19 @@ const DIMENSIONS = [
     }
     .lead {
       max-width: 44rem;
-      margin: var(--space-4) 0 var(--space-12);
+      margin: var(--space-4) 0 0;
       color: var(--color-text-muted);
+    }
+    .section {
+      margin: var(--space-12) 0 var(--space-6);
+      color: var(--color-text-heading);
+    }
+    .scenarios {
+      display: grid;
+      gap: var(--space-3);
+      margin: 0;
+      padding: 0;
+      list-style: none;
     }
     .dimensions {
       display: grid;
@@ -73,5 +99,6 @@ const DIMENSIONS = [
   `,
 })
 export class Home {
+  protected readonly scenarios = SCENARIOS;
   protected readonly dimensions = DIMENSIONS;
 }

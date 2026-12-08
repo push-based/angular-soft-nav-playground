@@ -13,16 +13,13 @@ const app = express();
 const angularApp = new AngularNodeAppEngine();
 
 /**
- * Example Express Rest API endpoints can be defined here.
- * Uncomment and define endpoints as necessary.
- *
- * Example:
- * ```ts
- * app.get('/api/{*splat}', (req, res) => {
- *   // Handle API request
- * });
- * ```
+ * A slow API for the scenarios that wait on HTTP. It answers after `?ms=` milliseconds (default
+ * 300, at most 5000), so the response arrives in a later task than the click that asked for it.
  */
+app.get('/api/slow', (req, res) => {
+  const ms = Math.min(Number(req.query['ms'] ?? 300) || 0, 5000);
+  setTimeout(() => res.json({ ok: true, delayMs: ms, servedAt: new Date().toISOString() }), ms);
+});
 
 /**
  * Serve static files from the browser build.
