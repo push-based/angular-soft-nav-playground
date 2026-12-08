@@ -110,12 +110,18 @@ async function runStep(page, step) {
     .catch(() => {});
   // Chrome reports a soft navigation after it paints; give it time to.
   await page.waitForTimeout(800);
-  const { entries, interactions, urlChanges, url } = await page.evaluate((n) => ({
-    entries: window.__softNavLog.entries.slice(n),
-    interactions: window.__interactions,
-    urlChanges: window.__urlChanges,
-    url: location.pathname + location.search,
-  }), before);
+  const { entries, interactions, urlChanges, url, offscreen } = await page.evaluate((n) => {
+    // Chrome only counts paints in the viewport, so a page that renders below the fold is a
+    // problem with the scenario's layout, not a result.
+    const title = document.querySelector('[data-testid="page-title"]');
+    return {
+      entries: window.__softNavLog.entries.slice(n),
+      interactions: window.__interactions,
+      urlChanges: window.__urlChanges,
+      url: location.pathname + location.search,
+      offscreen: title ? title.getBoundingClientRect().top >= innerHeight : false,
+    };
+  }, before);
 
   const reported = entries.map((e) => {
     const u = new URL(e.name);
@@ -135,13 +141,14 @@ async function runStep(page, step) {
   });
   const urlsMatch =
     reported.length === step.expect.length && reported.every((r, i) => r.url === step.expect[i]);
-  const verdict =
-    reported.length === 0
+  const verdict = offscreen
+    ? 'offscreen'
+    : reported.length === 0
       ? 'missed'
       : urlsMatch && reported.every((r) => r.inStep && !r.paintBeforeUrl)
         ? 'detected'
         : 'wrong';
-  return { label: step.label, verdict, reported, navigatedTo: url, expected: step.expect };
+  return { label: step.label, verdict, reported, navigatedTo: url, expected: step.expect, offscreen };
 }
 
 async function waitForServer() {
@@ -161,7 +168,7 @@ const server = spawn(process.execPath, ['apps/web/dist/server/server.js'], {
   stdio: 'ignore',
 });
 
-const ICON = { detected: '✅', missed: '❌', wrong: '⚠️ ' };
+const ICON = { detected: '✅', missed: '❌', wrong: '⚠️ ', offscreen: '🚫' };
 let exitCode = 0;
 try {
   await waitForServer();
@@ -198,6 +205,10 @@ try {
             )
             .join(' | ')
         : `nothing reported (navigated to ${r.navigatedTo}, expected ${r.expected.join(', ')})`;
+      if (r.offscreen) {
+        console.log(`  ${ICON.offscreen} ${r.label.padEnd(22)} page rendered below the fold; fix the scenario's layout`);
+        continue;
+      }
       console.log(`  ${ICON[r.verdict]} ${r.label.padEnd(22)} ${detail}`);
     }
   }

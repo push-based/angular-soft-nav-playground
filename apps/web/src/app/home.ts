@@ -39,15 +39,22 @@ const DIMENSIONS = [
     </p>
 
     <h2 class="text-section-title section">Scenarios</h2>
-    <ul class="scenarios">
-      @for (s of scenarios; track s.path) {
-        <li>
-          <a class="pb-btn pb-btn-tertiary" [routerLink]="'/scenarios/' + s.path"
-            >{{ s.id }} · {{ s.title }} <span class="pb-arrow" aria-hidden="true">→</span></a
-          >
-        </li>
+    <div class="groups">
+      @for (group of groups; track group.library) {
+        <section>
+          <h3 class="text-card-title group-title">{{ group.library }}</h3>
+          <ul class="scenarios">
+            @for (s of group.scenarios; track s.path) {
+              <li>
+                <a class="pb-btn pb-btn-tertiary" [routerLink]="'/scenarios/' + s.path"
+                  >{{ s.id }} · {{ s.title }} <span class="pb-arrow" aria-hidden="true">→</span></a
+                >
+              </li>
+            }
+          </ul>
+        </section>
       }
-    </ul>
+    </div>
 
     <h2 class="text-section-title section">What the matrix will cover</h2>
     <ul class="dimensions">
@@ -78,6 +85,15 @@ const DIMENSIONS = [
       margin: var(--space-12) 0 var(--space-6);
       color: var(--color-text-heading);
     }
+    .groups {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(22rem, 1fr));
+      gap: var(--space-8) var(--space-12);
+    }
+    .group-title {
+      margin: 0 0 var(--space-3);
+      color: var(--color-text-heading);
+    }
     .scenarios {
       display: grid;
       gap: var(--space-3);
@@ -99,6 +115,10 @@ const DIMENSIONS = [
   `,
 })
 export class Home {
-  protected readonly scenarios = SCENARIOS;
+  /** Scenarios grouped by library, in the order each library first appears. */
+  protected readonly groups = [...new Set(SCENARIOS.map((s) => s.library))].map((library) => ({
+    library,
+    scenarios: SCENARIOS.filter((s) => s.library === library),
+  }));
   protected readonly dimensions = DIMENSIONS;
 }

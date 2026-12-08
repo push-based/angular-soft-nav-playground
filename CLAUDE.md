@@ -20,7 +20,7 @@ Every pattern in C runs with plain RxJS; each library runs only with the pattern
 
 A result is **detected** (a `soft-navigation` entry with the right URL), **missed** (no entry), or **wrong** (wrong URL, duplicate, or the wrong interaction).
 
-Built so far: scenarios 0–7c, listed in `apps/web/src/app/scenarios/scenarios.ts`, with results in README.md. `npm run matrix` (`tools/matrix.mjs`) runs them all in installed Chrome; add every new scenario there too, and update the README's results table from its output. Soft navigations are on by default in current Chrome: don't add `--enable-features=SoftNavigationHeuristics` anywhere.
+Built so far: scenarios 0–7c plus the library sweep (A*, N*, X*, R*, T*, G*), registered in `apps/web/src/app/scenarios/scenarios.ts`, with results in README.md. Library scenarios live in `scenarios/lib-<library>/` (`scenarios.ts`, `routes.ts`, `providers.ts`, `api.ts`), each reproducing a pattern from that library's docs and linking it. Keep scenario content near the top of the page: Chrome ignores paints below the fold, and the matrix flags off-screen pages. `npm run matrix` (`tools/matrix.mjs`) reads `/api/scenarios` and runs them all in installed Chrome; a scenario's `test` field says how. Update the README's results from its output. Soft navigations are on by default in current Chrome: don't add `--enable-features=SoftNavigationHeuristics` anywhere.
 
 Open decisions: the final library list, the event coalescing mode, whether native Observable is a matrix row or its own section, and whether the SSR modes run under zone.js too.
 

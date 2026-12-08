@@ -8,9 +8,11 @@ export default defineConfig({
     ngp({
       // Renders every page with src/main.server.ts, in the dev server and in `vite build`.
       ssr: true,
-      // ng new's budgets: `vite build` warns past the first size and fails past the second.
+      // `vite build` warns past the first size and fails past the second. The initial budget is
+      // twice ng new's: every scenario and library is eager, on purpose, so lazy loading only
+      // happens where a scenario tests it.
       budgets: [
-        { type: 'initial', maximumWarning: '500kB', maximumError: '1MB' },
+        { type: 'initial', maximumWarning: '1MB', maximumError: '2MB' },
         { type: 'anyComponentStyle', maximumWarning: '4kB', maximumError: '8kB' },
       ],
     }),
