@@ -1,0 +1,33 @@
+# angular-soft-nav-playground
+
+A playground that tests which Angular navigation patterns Chrome's soft-navigation detection sees, and which it misses. It's the basis for a demo for Google's partner engineering team.
+
+## The problem
+
+Chrome reports a soft navigation when a user interaction leads to a URL change (History or Navigation API) and then a DOM change that paints. It links the three through the async work that descends from the interaction. If `navigate()` runs in a task that didn't come from the click, for example a poll or a timer that already existed, Chrome reports nothing. The polling case has been seen to fail in a real app; the rest of the matrix is still to be measured.
+
+## Scope (agreed so far)
+
+Dimensions of the scenario matrix:
+
+- **A. Change detection:** zone.js and zoneless. Maybe zone.js with `eventCoalescing: true` (undecided).
+- **B. What triggers the navigation:** Angular Router (`routerLink`, `navigate()`), signals (`effect()`, `resource()`, `httpResource()`, interop), NgRx Store + Effects and router-store, NgRx SignalStore and ComponentStore, NGXS router plugin, RxAngular, TanStack Query (`refetchInterval`), native Observable (`EventTarget.when()`). The list isn't final.
+- **C. Between the click and `navigate()`:** sync, microtask, timers started by the click (`debounceTime`, `auditTime`, `throttleTime`, `delay`), timers that already existed (`interval` polling, `bufferTime`, `windowTime`, `sampleTime`), combining with an existing stream (`combineLatest`, `withLatestFrom`, `concatLatestFrom`), `animationFrameScheduler`, HTTP first.
+- **D. Router internals:** lazy routes, async guards and resolvers, `urlUpdateStrategy` deferred vs eager, `withViewTransitions()`.
+- **E. Rendering mode:** CSR, SSR + hydration, SSR + `withEventReplay()`, incremental hydration. Each SSR mode is clicked both before and after hydration.
+
+Every pattern in C runs with plain RxJS; each library runs only with the patterns people use with it; both change-detection modes run everything.
+
+A result is **detected** (a `soft-navigation` entry with the right URL), **missed** (no entry), or **wrong** (wrong URL, duplicate, or the wrong interaction).
+
+Open decisions: the final library list, the event coalescing mode, a Playwright harness vs manual testing with the live overlay, whether native Observable is a matrix row or its own section, and whether the SSR modes run under zone.js too.
+
+## Stack
+
+- Angular 22.3, built by [vite-plugin-ngp](https://push-based.github.io/vite-plugin-ngp/) (Vite compiles Angular one module at a time). The plugin runs on Angular 22.3 only, so don't bump Angular past what it supports.
+- Scaffolded with `npm create @push-based/ngp -- --template app-ssr --monorepo`: one `package.json`, the app in `apps/web`, libraries in `libs/`. `npx ngp-generate library <name>` adds a library.
+- `npm run dev`, `npm run build`, `npm test`.
+
+## UI
+
+UI work follows `libs/design-system/README.md`. Use tokens from `libs/design-system/tokens.css` and the `.pb-*` classes in `libs/design-system/components/components.css`; never hard-code colors, spacing or radii.

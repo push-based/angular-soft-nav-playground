@@ -1,0 +1,36 @@
+{
+  "name": "angular-soft-nav-playground",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "vite dev apps/web",
+    "build": "vite build apps/web",
+    "start": "node apps/web/dist/server/server.js",
+    "test": "vitest run"
+  },
+  "dependencies": {
+    "@angular/common": "22.3.2",
+    "@angular/compiler": "22.3.2",
+    "@angular/core": "22.3.2",
+    "@angular/platform-browser": "22.3.2",
+    "@angular/platform-server": "22.3.2",
+    "@angular/router": "22.3.2",
+    "@angular/ssr": "22.3.0",
+    "express": "5.3.0",
+    "rxjs": "7.8.2",
+    "tslib": "2.8.1"
+  },
+  "devDependencies": {
+    "@angular/compiler-cli": "22.3.2",
+    "@angular/platform-browser-dynamic": "22.3.2",
+    "@push-based/vite-plugin-ngp": "0.4.6",
+    "@types/express": "5.0.6",
+    "@types/node": "26.6.5",
+    "typescript": "6.0.3",
+    "vite": "8.3.4",
+    "vitest": "5.0.4"
+  },
+  "allowScripts": {
+    "esbuild": false
+  }
+}

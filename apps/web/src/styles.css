@@ -1,0 +1,18 @@
+/* Global styles. Vite loads this file from the <link> in index.html. */
+@import '../../../libs/design-system/tokens.css';
+@import '../../../libs/design-system/components/components.css';
+
+:root {
+  line-height: 1.5;
+  /* The PushBased design system has one light theme. */
+  color-scheme: light;
+}
+
+body {
+  margin: 0;
+}
+
+code {
+  font-family: var(--font-mono);
+  font-size: 0.875em;
+}
