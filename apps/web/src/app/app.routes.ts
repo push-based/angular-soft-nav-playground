@@ -1,4 +1,7 @@
 import type { Route, Routes } from '@angular/router';
+import { routes as routerRoutes } from './scenarios/lib-router/routes';
+import { routes as timingRoutes } from './scenarios/lib-timing/routes';
+import { routes as nativeObservableRoutes } from './scenarios/lib-native-observable/routes';
 import { routes as angularRoutes } from './scenarios/lib-angular/routes';
 import { routes as apolloRoutes } from './scenarios/lib-apollo/routes';
 import { routes as ngrxRoutes } from './scenarios/lib-ngrx/routes';
@@ -57,6 +60,9 @@ export const routes: Routes = [
   shared('render-raf', ScheduledScenario, pages(() => ({ component: RafPage }))),
   shared('render-rx-let', ScheduledScenario, pages(() => ({ component: RxLetPage }))),
   shared('render-rx-let-busy', ScheduledScenario, pages(() => ({ component: RxLetPage })), { busy: true }),
+  ...routerRoutes,
+  ...timingRoutes,
+  ...nativeObservableRoutes,
   ...angularRoutes,
   ...apolloRoutes,
   ...ngrxRoutes,

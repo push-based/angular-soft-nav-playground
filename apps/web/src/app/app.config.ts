@@ -12,6 +12,9 @@ import { provideRouter } from '@angular/router';
 import { provideEffects } from '@ngrx/effects';
 import { provideState, provideStore } from '@ngrx/store';
 import { routes } from './app.routes';
+import { providers as routerProviders } from './scenarios/lib-router/providers';
+import { providers as timingProviders } from './scenarios/lib-timing/providers';
+import { providers as nativeObservableProviders } from './scenarios/lib-native-observable/providers';
 import { providers as angularProviders } from './scenarios/lib-angular/providers';
 import { providers as apolloProviders } from './scenarios/lib-apollo/providers';
 import { providers as ngrxProviders } from './scenarios/lib-ngrx/providers';
@@ -41,6 +44,9 @@ export const appConfig: ApplicationConfig = {
       if (isPlatformBrowser(inject(PLATFORM_ID))) inject(BackgroundStatusPoll).start();
     }),
     // Root providers of the library scenarios (scenarios/lib-*/providers.ts).
+    ...routerProviders,
+    ...timingProviders,
+    ...nativeObservableProviders,
     ...angularProviders,
     ...apolloProviders,
     ...ngrxProviders,

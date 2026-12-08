@@ -4,6 +4,9 @@ import { scenarios as ngrx } from './lib-ngrx/scenarios';
 import { scenarios as ngxs } from './lib-ngxs/scenarios';
 import { scenarios as rxAngular } from './lib-rx-angular/scenarios';
 import { scenarios as tanstackQuery } from './lib-tanstack-query/scenarios';
+import { scenarios as router } from './lib-router/scenarios';
+import { scenarios as timing } from './lib-timing/scenarios';
+import { scenarios as nativeObservable } from './lib-native-observable/scenarios';
 import type { Scenario } from './scenario';
 
 export type { Scenario } from './scenario';
@@ -180,6 +183,9 @@ const CORE: Scenario[] = [
 /** Every scenario, in the order they're meant to be run. */
 export const SCENARIOS: Scenario[] = [
   ...CORE,
+  ...router,
+  ...timing,
+  ...nativeObservable,
   ...angular,
   ...ngrx,
   ...ngxs,

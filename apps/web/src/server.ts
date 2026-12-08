@@ -7,6 +7,9 @@ import {
 import express from 'express';
 import { join } from 'node:path';
 import { SCENARIOS } from './app/scenarios/scenarios';
+import { registerApi as routerApi } from './app/scenarios/lib-router/api';
+import { registerApi as timingApi } from './app/scenarios/lib-timing/api';
+import { registerApi as nativeObservableApi } from './app/scenarios/lib-native-observable/api';
 import { registerApi as angularApi } from './app/scenarios/lib-angular/api';
 import { registerApi as apolloApi } from './app/scenarios/lib-apollo/api';
 import { registerApi as ngrxApi } from './app/scenarios/lib-ngrx/api';
@@ -44,6 +47,9 @@ app.get('/api/scenarios', (_req, res) => {
 });
 
 // Endpoints of the library scenarios (scenarios/lib-*/api.ts).
+routerApi(app);
+timingApi(app);
+nativeObservableApi(app);
 angularApi(app);
 apolloApi(app);
 ngrxApi(app);
