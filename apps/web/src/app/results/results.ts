@@ -52,3 +52,11 @@ export const VERDICTS: Record<Verdict, { label: string; icon: string; hint: stri
   offscreen: { label: 'Off-screen', icon: '↓', hint: 'Content rendered below the fold' },
   stuck: { label: 'Broken', icon: '⨯', hint: 'The app never navigated in this build' },
 };
+
+/**
+ * Where each build is deployed: one Worker per build (wrangler.jsonc), named after the build, so
+ * the same page can be opened in another build.
+ */
+export function deploymentOf(build: string): string {
+  return `https://angular-soft-nav-playground${build === 'default' ? '' : `-${build}`}.chris-holder.workers.dev`;
+}

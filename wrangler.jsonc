@@ -1,5 +1,9 @@
-// The public demo on Cloudflare Workers. `npm run deploy` builds and deploys it; pushes to main
-// deploy through .github/workflows/deploy.yml.
+// The public demo on Cloudflare Workers: one Worker per build variant (apps/web/src/variant.ts),
+// so the header's build switcher can open a page in each. The top level is the default build;
+// each env is a variant, deployed as angular-soft-nav-playground-<variant> (results.ts
+// deploymentOf). `npm run deploy` deploys the default build, `VARIANT=zone npm run deploy` the
+// zone one, `npm run deploy:all` every build; pushes to main deploy them all
+// (.github/workflows/deploy.yml).
 {
   "$schema": "node_modules/wrangler/config-schema.json",
   "name": "angular-soft-nav-playground",
@@ -15,5 +19,48 @@
     "not_found_handling": "none",
     "run_worker_first": ["/api/*", "/graphql"]
   },
-  "observability": { "enabled": true }
+  "observability": { "enabled": true },
+  // The same assets settings for each variant's build (VARIANT=<name> npm run build:cloudflare).
+  "env": {
+    "zone": {
+      "assets": {
+        "directory": "apps/web/dist-zone/client",
+        "binding": "ASSETS",
+        "html_handling": "drop-trailing-slash",
+        "not_found_handling": "none",
+        "run_worker_first": ["/api/*", "/graphql"]
+      },
+      "observability": { "enabled": true }
+    },
+    "eager-url": {
+      "assets": {
+        "directory": "apps/web/dist-eager-url/client",
+        "binding": "ASSETS",
+        "html_handling": "drop-trailing-slash",
+        "not_found_handling": "none",
+        "run_worker_first": ["/api/*", "/graphql"]
+      },
+      "observability": { "enabled": true }
+    },
+    "view-transitions": {
+      "assets": {
+        "directory": "apps/web/dist-view-transitions/client",
+        "binding": "ASSETS",
+        "html_handling": "drop-trailing-slash",
+        "not_found_handling": "none",
+        "run_worker_first": ["/api/*", "/graphql"]
+      },
+      "observability": { "enabled": true }
+    },
+    "platform-navigation": {
+      "assets": {
+        "directory": "apps/web/dist-platform-navigation/client",
+        "binding": "ASSETS",
+        "html_handling": "drop-trailing-slash",
+        "not_found_handling": "none",
+        "run_worker_first": ["/api/*", "/graphql"]
+      },
+      "observability": { "enabled": true }
+    }
+  }
 }

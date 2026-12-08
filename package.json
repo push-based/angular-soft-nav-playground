@@ -8,7 +8,8 @@
     "build:cloudflare": "vite build apps/web && node tools/cloudflare.mjs",
     "start": "node apps/web/dist/server/server.js",
     "preview:cloudflare": "npm run build:cloudflare && wrangler dev",
-    "deploy": "npm run build:cloudflare && wrangler deploy",
+    "deploy": "npm run build:cloudflare && wrangler deploy ${VARIANT:+--env $VARIANT}",
+    "deploy:all": "for v in '' zone eager-url view-transitions platform-navigation; do VARIANT=$v npm run deploy || exit 1; done",
     "test": "vitest run",
     "matrix": "npm run build && node tools/matrix.mjs"
   },
