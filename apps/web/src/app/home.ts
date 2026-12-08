@@ -28,13 +28,13 @@ const DIMENSIONS = [
   },
 ];
 
-/** Column headers for the builds, short enough for a narrow column. */
-const SHORT: Record<string, string> = {
-  default: 'default',
-  zone: 'zone',
-  'eager-url': 'eager',
-  'view-transitions': 'vt',
-  'platform-navigation': 'nav api',
+/** Column headers for the builds, short enough for a narrow column, and shorter on phones. */
+const SHORT: Record<string, [string, string]> = {
+  default: ['default', 'def'],
+  zone: ['zone', 'zone'],
+  'eager-url': ['eager', 'eagr'],
+  'view-transitions': ['vt', 'vt'],
+  'platform-navigation': ['nav api', 'nav'],
 };
 
 @Component({
@@ -49,7 +49,7 @@ export class Home {
   protected readonly verdicts = VERDICTS;
   protected readonly legend = Object.entries(VERDICTS) as [Verdict, (typeof VERDICTS)[Verdict]][];
   protected readonly dimensions = DIMENSIONS;
-  protected readonly builds = BUILDS.map((b) => ({ id: b, short: SHORT[b] ?? b }));
+  protected readonly builds = BUILDS.map((b) => ({ id: b, short: SHORT[b]?.[0] ?? b, tiny: SHORT[b]?.[1] ?? b }));
 
   private readonly counts = tally();
   protected readonly stats = [

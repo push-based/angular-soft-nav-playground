@@ -9,6 +9,7 @@ import { VARIANT } from '../variant';
   selector: 'app-root',
   imports: [RouterLink, RouterOutlet, ScenarioNav, SoftNavPanel],
   templateUrl: './app.html',
+  host: { '(document:keydown.escape)': 'navOpen.set(false)' },
   styleUrl: './app.css',
 })
 export class App {

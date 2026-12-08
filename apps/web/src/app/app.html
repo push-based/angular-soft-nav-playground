@@ -23,6 +23,7 @@
   <nav id="scenario-nav" class="ui-nav" aria-label="Scenarios">
     <app-scenario-nav (picked)="navOpen.set(false)" />
   </nav>
+  <div class="ui-scrim" aria-hidden="true" (click)="navOpen.set(false)"></div>
 
   <main class="ui-main">
     <router-outlet />

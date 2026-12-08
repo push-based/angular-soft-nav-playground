@@ -211,3 +211,45 @@ th.cell.this {
   line-height: 1.25rem;
   color: var(--color-text);
 }
+
+/* Phones: the diagram on one line per chain, and every build column on screen. */
+.id-inline,
+.tiny {
+  display: none;
+}
+@media (max-width: 36rem) {
+  h1 {
+    font-size: 1.75rem;
+    line-height: 2.125rem;
+  }
+  .step {
+    padding: var(--space-1) var(--space-2);
+    font-size: 0.75rem;
+  }
+  .link {
+    width: var(--space-3);
+  }
+  .flow .ui-verdict {
+    margin-left: 0;
+  }
+  .id-col {
+    display: none;
+  }
+  .id-inline {
+    display: block;
+    min-width: 0;
+  }
+  .cell {
+    width: var(--space-8);
+    padding-inline: var(--space-0-5);
+  }
+  .short {
+    display: none;
+  }
+  .tiny {
+    display: inline;
+  }
+  .title {
+    overflow-wrap: anywhere;
+  }
+}

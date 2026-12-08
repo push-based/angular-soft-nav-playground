@@ -83,7 +83,7 @@
             <th scope="col" class="id-col">ID</th>
             <th scope="col">Scenario</th>
             @for (b of builds; track b.id) {
-              <th scope="col" class="cell" [class.this]="b.id === build" [title]="b.id">{{ b.short }}</th>
+              <th scope="col" class="cell" [class.this]="b.id === build" [title]="b.id"><span class="short">{{ b.short }}</span><span class="tiny">{{ b.tiny }}</span></th>
             }
           </tr>
         </thead>
@@ -92,6 +92,7 @@
             <tr>
               <td class="id-col"><span class="ui-id">{{ s.id }}</span></td>
               <td>
+                <span class="ui-id id-inline">{{ s.id }}</span>
                 <a class="title" [routerLink]="'/scenarios/' + s.path">{{ s.title }}</a>
               </td>
               @for (c of s.cells; track $index) {

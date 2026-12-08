@@ -69,7 +69,8 @@
   height: calc(100vh - var(--ui-header));
 }
 
-.ui-menu-toggle {
+.ui-menu-toggle,
+.ui-scrim {
   display: none;
 }
 
@@ -93,6 +94,14 @@
     transform: none;
     visibility: visible;
   }
+  /* Dims the page behind the open drawer; a tap on it closes the drawer. */
+  .ui-app[data-nav-open] .ui-scrim {
+    display: block;
+    position: fixed;
+    inset: var(--ui-header) 0 0;
+    z-index: 14;
+    background: color-mix(in srgb, var(--color-neutral-950) 45%, transparent);
+  }
   .ui-menu-toggle {
     display: inline-flex;
   }
@@ -107,7 +116,8 @@
     grid-template-areas: 'header' 'main';
   }
   .ui-main {
-    padding: var(--space-6) var(--space-4) var(--space-64);
+    /* Room for the collapsed bottom sheet. */
+    padding: var(--space-6) var(--space-4) var(--space-40);
   }
   .ui-inspector {
     position: fixed;
@@ -115,7 +125,7 @@
     top: auto;
     z-index: 10;
     height: auto;
-    max-height: 40vh;
+    max-height: 75vh;
     border-radius: var(--radius-xl);
     overflow: hidden;
     box-shadow: var(--shadow-md);
@@ -418,6 +428,61 @@ ul.results code {
     transform: translateY(calc(-1 * var(--space-2)));
     background: var(--color-success-900);
     opacity: 0;
+  }
+}
+
+/* ---------- Soft-nav inspector as a bottom sheet on phones ---------- */
+
+.ui-inspector .entries {
+  min-height: 0;
+}
+.ui-sheet-toggle,
+.ui-inspector .title-led {
+  display: none;
+}
+
+@media (max-width: 52rem) {
+  .ui-app .ui-inspector .head {
+    align-items: center;
+    padding: var(--space-3) var(--space-4);
+  }
+  .ui-app .ui-inspector .status {
+    padding: 0 var(--space-4) var(--space-3);
+    border-bottom: 0;
+  }
+  /* The light next to the title says it all; only "Chrome only" needs words. */
+  .ui-inspector .title-led {
+    display: block;
+  }
+  .ui-inspector .status:not([data-state='off']) {
+    display: none;
+  }
+  .ui-inspector .status .led {
+    display: none;
+  }
+  .ui-sheet-toggle {
+    appearance: none;
+    cursor: pointer;
+    display: inline-grid;
+    place-items: center;
+    width: var(--space-8);
+    height: var(--space-8);
+    border: 1px solid var(--color-neutral-700);
+    border-radius: var(--radius-md);
+    background: transparent;
+    color: var(--color-neutral-300);
+    font-size: 0.75rem;
+  }
+  .ui-inspector .entries {
+    padding: 0 var(--space-3) var(--space-3);
+  }
+  /* Collapsed: the title and the latest entry's URL. */
+  .ui-inspector:not(.expanded) :is(.kicker, .empty, .foot, .meta, .entry ~ .entry) {
+    display: none;
+  }
+  .ui-inspector:not(.expanded) .entry {
+    margin: 0;
+    padding: var(--space-2) var(--space-3);
   }
 }
 

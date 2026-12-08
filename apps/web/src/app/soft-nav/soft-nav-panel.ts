@@ -1,4 +1,4 @@
-import { afterNextRender, Component, computed, inject } from '@angular/core';
+import { afterNextRender, Component, computed, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { SoftNavLog, type SoftNavEntry } from './soft-nav-log';
 
@@ -10,33 +10,52 @@ import { SoftNavLog, type SoftNavEntry } from './soft-nav-log';
 @Component({
   selector: 'app-soft-nav-panel',
   imports: [DecimalPipe],
+  // On phones the panel is a bottom sheet, collapsed to the latest entry until it's opened.
+  host: { '[class.expanded]': 'expanded()' },
   template: `
     <header class="head">
       <div>
         <p class="kicker">Chrome reports</p>
         <h2 class="title">
+          <span class="led title-led" [attr.data-state]="state()"></span>
           Soft navigations
           @if (log.entries().length) {
             <span class="count">{{ log.entries().length }}</span>
           }
         </h2>
       </div>
-      @if (log.entries().length) {
-        <button type="button" class="clear" (click)="log.clear()">Clear</button>
-      }
+      <div class="actions">
+        @if (log.entries().length) {
+          <button type="button" class="clear" (click)="log.clear()">Clear</button>
+        }
+        <button
+          type="button"
+          class="ui-sheet-toggle"
+          [attr.aria-expanded]="expanded()"
+          [attr.aria-label]="expanded() ? 'Collapse the soft navigations panel' : 'Expand the soft navigations panel'"
+          (click)="expanded.set(!expanded())"
+        >
+          {{ expanded() ? '▾' : '▴' }}
+        </button>
+      </div>
     </header>
 
     @switch (log.supported()) {
       @case (null) {
-        <p class="status"><span class="led"></span>Waiting for the app to start in the browser</p>
+        <p class="status" data-state="wait">
+          <span class="led" data-state="wait"></span><span>Waiting for the app to start in the browser</span>
+        </p>
       }
       @case (false) {
-        <p class="status off">
-          <span class="led"></span>This browser doesn't report <code>soft-navigation</code> entries
+        <p class="status" data-state="off">
+          <span class="led" data-state="off"></span>
+          <span>Only Chrome reports soft navigations. Open this page in Chrome on desktop or Android.</span>
         </p>
       }
       @default {
-        <p class="status on"><span class="led"></span>Observing <code>soft-navigation</code></p>
+        <p class="status" data-state="on">
+          <span class="led" data-state="on"></span><span>Observing <code>soft-navigation</code></span>
+        </p>
         @if (rows().length === 0) {
           <div class="empty">
             <p>Nothing reported yet.</p>
@@ -113,6 +132,10 @@ import { SoftNavLog, type SoftNavEntry } from './soft-nav-log';
       font-family: var(--font-mono);
       font-size: 0.75rem;
     }
+    .actions {
+      display: flex;
+      gap: var(--space-2);
+    }
     .clear {
       appearance: none;
       cursor: pointer;
@@ -143,11 +166,14 @@ import { SoftNavLog, type SoftNavEntry } from './soft-nav-log';
       border-radius: var(--radius-full);
       background: var(--color-neutral-600);
     }
-    .on .led {
+    .led {
+      flex: none;
+    }
+    .led[data-state='on'] {
       background: var(--color-success-400);
       box-shadow: 0 0 0 3px var(--color-success-900);
     }
-    .off .led {
+    .led[data-state='off'] {
       background: var(--color-error-400);
     }
     code {
@@ -178,23 +204,18 @@ import { SoftNavLog, type SoftNavEntry } from './soft-nav-log';
     .foot code {
       color: var(--color-neutral-400);
     }
-    /* A bottom sheet on phones: keep it small so it covers as little of the page as it can. */
-    @media (max-width: 52rem) {
-      .empty,
-      .foot {
-        display: none;
-      }
-      .head {
-        padding: var(--space-3) var(--space-4) var(--space-1);
-      }
-      .status {
-        padding: 0 var(--space-4) var(--space-2);
-      }
-    }
   `,
 })
 export class SoftNavPanel {
   protected readonly log = inject(SoftNavLog);
+
+  /** Phones only: whether the bottom sheet shows every entry, or just the latest. */
+  protected readonly expanded = signal(false);
+
+  protected readonly state = computed(() => {
+    const supported = this.log.supported();
+    return supported === null ? 'wait' : supported ? 'on' : 'off';
+  });
 
   /** Entries, newest first, with the URL split into the scenario's base and what changed. */
   protected readonly rows = computed(() =>
