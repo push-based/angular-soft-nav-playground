@@ -39,12 +39,13 @@ export class ApolloJobsPollScenario {
   private readonly apollo = inject(Apollo);
   private readonly router = inject(Router);
 
+  // #region snippet: apollo-start-polling, apollo-poll-interval
   /** The job the click started, and the page to open when it's done. */
   private pending: { id: string; page: string } | null = null;
 
   private readonly jobsQuery = this.apollo.watchQuery({
     query: JOBS,
-    pollInterval: this.startPolling ? 0 : POLL_MS,
+    pollInterval: this.startPolling ? 0 : POLL_MS, // snippet: highlight
   });
 
   constructor() {
@@ -54,7 +55,7 @@ export class ApolloJobsPollScenario {
       if (!pending || job?.status !== 'COMPLETE') return;
       this.pending = null;
       if (this.startPolling) this.jobsQuery.stopPolling();
-      void this.router.navigate([pending.page], { relativeTo: this.route });
+      void this.router.navigate([pending.page], { relativeTo: this.route }); // snippet: highlight
     });
   }
 
@@ -62,7 +63,8 @@ export class ApolloJobsPollScenario {
     this.apollo.mutate({ mutation: START_JOB }).subscribe(({ data }) => {
       if (!data) return;
       this.pending = { id: data.startJob.id, page };
-      if (this.startPolling) this.jobsQuery.startPolling(POLL_MS);
+      if (this.startPolling) this.jobsQuery.startPolling(POLL_MS); // snippet: highlight
     });
   }
+  // #endregion
 }

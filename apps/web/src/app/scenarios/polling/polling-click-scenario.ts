@@ -22,6 +22,7 @@ import { JOB_MS, type JobStatus, statusUrl } from './job-status';
     </app-scenario-shell>
   `,
 })
+// #region snippet: polling-click
 export class PollingClickScenario {
   protected readonly pages = ['a', 'b', 'c'];
   private readonly http = inject(HttpClient);
@@ -30,11 +31,12 @@ export class PollingClickScenario {
 
   protected pay(page: string): void {
     const readyAt = Date.now() + JOB_MS;
-    timer(0, 500)
+    timer(0, 500) // snippet: highlight
       .pipe(
         switchMap(() => this.http.get<JobStatus>(statusUrl(readyAt))),
         first((status) => status.done),
       )
-      .subscribe(() => void this.router.navigate([page], { relativeTo: this.route }));
+      .subscribe(() => void this.router.navigate([page], { relativeTo: this.route })); // snippet: highlight
   }
 }
+// #endregion

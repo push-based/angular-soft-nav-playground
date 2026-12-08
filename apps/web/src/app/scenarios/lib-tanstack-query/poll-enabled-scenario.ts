@@ -30,6 +30,7 @@ export class TanstackPollEnabledScenario {
   private readonly router = inject(Router);
   private readonly route = inject(ActivatedRoute);
 
+  // #region snippet: tanstack-poll-enabled
   /** The job the click started, and the page to open when it's done. */
   private readonly pending = signal<{ id: string; page: string } | null>(null);
 
@@ -43,9 +44,9 @@ export class TanstackPollEnabledScenario {
       queryKey: ['job', jobId],
       queryFn: () => lastValueFrom(this.api.getJob(jobId!)),
       // Doesn't run until the click has started a job.
-      enabled: !!jobId,
+      enabled: !!jobId, // snippet: highlight
       // Stop polling once the job finishes.
-      refetchInterval: (query) => (query.state.data?.status === 'complete' ? false : 500),
+      refetchInterval: (query) => (query.state.data?.status === 'complete' ? false : 500), // snippet: highlight
     };
   });
 
@@ -55,7 +56,7 @@ export class TanstackPollEnabledScenario {
       const job = this.jobQuery.data();
       if (!pending || job?.id !== pending.id || job.status !== 'complete') return;
       this.pending.set(null);
-      void this.router.navigate([pending.page], { relativeTo: this.route });
+      void this.router.navigate([pending.page], { relativeTo: this.route }); // snippet: highlight
     });
   }
 
@@ -64,4 +65,5 @@ export class TanstackPollEnabledScenario {
       onSuccess: (job) => this.pending.set({ id: job.id, page }),
     });
   }
+  // #endregion
 }

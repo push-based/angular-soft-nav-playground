@@ -26,6 +26,7 @@ import { ScenarioShell } from '../scenario-shell';
     </app-scenario-shell>
   `,
 })
+// #region snippet: http-then-navigate
 export class HttpThenNavigateScenario {
   protected readonly pages = ['a', 'b', 'c'];
   private readonly http = inject(HttpClient);
@@ -33,8 +34,9 @@ export class HttpThenNavigateScenario {
   private readonly route = inject(ActivatedRoute);
 
   protected saveThenGo(page: string): void {
-    this.http.get('/api/slow?ms=300').subscribe(() => {
-      void this.router.navigate([page], { relativeTo: this.route });
+    this.http.get('/api/slow?ms=300').subscribe(() => { // snippet: highlight
+      void this.router.navigate([page], { relativeTo: this.route }); // snippet: highlight
     });
   }
 }
+// #endregion

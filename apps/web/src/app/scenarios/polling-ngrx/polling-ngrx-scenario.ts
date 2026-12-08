@@ -28,13 +28,15 @@ export class PollingNgrxScenario {
   protected readonly pages = ['a', 'b', 'c'];
   private readonly store = inject(Store);
 
+  // #region snippet: polling-click-ngrx, polling-background-ngrx
   protected pay(page: string): void {
     const url = `/scenarios/${this.path}/${page}`;
     const readyAt = Date.now() + JOB_MS;
-    this.store.dispatch(
+    this.store.dispatch( // snippet: highlight
       this.path === 'polling-click-ngrx'
         ? PaymentActions.pay({ url, readyAt })
         : PaymentActions.requested({ url, readyAt }),
     );
   }
+  // #endregion
 }

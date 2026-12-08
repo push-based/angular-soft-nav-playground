@@ -36,19 +36,20 @@ export class TanstackPollRunningScenario {
   private readonly queryClient = inject(QueryClient);
   private readonly router = inject(Router);
 
+  // #region snippet: tanstack-poll-running, tanstack-poll-running-invalidate
   /** The job the click started, and the page to open when it's done. */
   private readonly pending = signal<{ id: string; page: string } | null>(null);
 
   readonly jobs = injectQuery(() => ({
     queryKey: ['jobs'],
     queryFn: () => lastValueFrom(this.api.getJobs()),
-    refetchInterval: 1000,
+    refetchInterval: 1000, // snippet: highlight
   }));
 
   readonly startJob = injectMutation(() => ({
     mutationFn: () => lastValueFrom(this.api.startJob()),
     onSuccess: this.invalidate
-      ? () => void this.queryClient.invalidateQueries({ queryKey: ['jobs'] })
+      ? () => void this.queryClient.invalidateQueries({ queryKey: ['jobs'] }) // snippet: highlight
       : undefined,
   }));
 
@@ -58,7 +59,7 @@ export class TanstackPollRunningScenario {
       const job = pending && this.jobs.data()?.find((j) => j.id === pending.id);
       if (!pending || job?.status !== 'complete') return;
       this.pending.set(null);
-      void this.router.navigate([pending.page], { relativeTo: this.route });
+      void this.router.navigate([pending.page], { relativeTo: this.route }); // snippet: highlight
     });
   }
 
@@ -67,4 +68,5 @@ export class TanstackPollRunningScenario {
       onSuccess: (job) => this.pending.set({ id: job.id, page }),
     });
   }
+  // #endregion
 }

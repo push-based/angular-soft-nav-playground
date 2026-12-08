@@ -25,6 +25,7 @@ export const PaymentStatusStore = signalStore(
     request(pending: Pending): void {
       patchState(store, { pending });
     },
+    // #region snippet: ngrx-signal-store-poll
     checkStatus: rxMethod<number>(
       pipe(
         map(() => store.pending()),
@@ -35,7 +36,7 @@ export const PaymentStatusStore = signalStore(
               next: (status) => {
                 if (!status.done) return;
                 patchState(store, { pending: null });
-                void router.navigateByUrl(pending.url);
+                void router.navigateByUrl(pending.url); // snippet: highlight
               },
               error: console.error,
             }),
@@ -47,9 +48,10 @@ export const PaymentStatusStore = signalStore(
   withHooks({
     onInit(store) {
       // Browser only: an endless interval on the server would keep SSR from finishing.
-      if (isPlatformBrowser(inject(PLATFORM_ID))) store.checkStatus(interval(1000));
+      if (isPlatformBrowser(inject(PLATFORM_ID))) store.checkStatus(interval(1000)); // snippet: highlight
     },
   }),
+    // #endregion
 );
 
 /**
@@ -79,10 +81,12 @@ export class StorePollScenario {
   protected readonly pages = ['a', 'b', 'c'];
   private readonly store = inject(PaymentStatusStore);
 
+  // #region snippet: ngrx-signal-store-poll
   protected pay(page: string): void {
-    this.store.request({
+    this.store.request({ // snippet: highlight
       url: `/scenarios/ngrx-signal-store-poll/${page}`,
       readyAt: Date.now() + JOB_MS,
     });
   }
+  // #endregion
 }

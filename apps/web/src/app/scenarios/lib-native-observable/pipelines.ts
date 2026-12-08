@@ -200,28 +200,31 @@ export const forEachClick: Pipeline = ({ host, signal, navigate }) => {
  * → filter(done) → take(1)). The interval is created inside the click's dispatch; navigate() runs
  * in the reaction to the status fetch started by a later tick (job takes 1.5 s).
  */
+// #region snippet: native-polling-click
 export const pollingClick: Pipeline = ({ host, signal, navigate }) =>
   pageClicks(host)
     .switchMap((page) => {
       const readyAt = Date.now() + JOB_MS;
-      return every(500)
+      return every(500) // snippet: highlight
         .switchMap(() => getJson<JobStatus>(statusUrl(readyAt)))
         .filter((status) => status.done)
         .take(1)
         .map(() => page);
     })
-    .subscribe(navigate, { signal });
+    .subscribe(navigate, { signal }); // snippet: highlight
+// #endregion
 
 /**
  * NO11. The native form of the polling bug (5b): an every(1000) poll subscribed at init. The click
  * only records the page it waits for; a later tick fetches /api/status and navigate() runs in that
  * fetch's reaction, which descends from the init, not from the click.
  */
+// #region snippet: native-polling-background
 export const pollingBackground: Pipeline = ({ host, signal, navigate }) => {
   type Job = { page: string; readyAt: number };
   let pending: Job | null = null;
   pageClicks(host).subscribe((page) => (pending = { page, readyAt: Date.now() + JOB_MS }), { signal });
-  every(1000)
+  every(1000) // snippet: highlight
     .map(() => pending)
     .filter((job): job is Job => job !== null)
     .switchMap((job) =>
@@ -232,9 +235,10 @@ export const pollingBackground: Pipeline = ({ host, signal, navigate }) => {
     .subscribe((job) => {
       if (pending !== job) return;
       pending = null;
-      navigate(job.page);
+      navigate(job.page); // snippet: highlight
     }, { signal });
 };
+// #endregion
 
 /**
  * NO12. Observable.from(a Promise): the pages this user may open come from /api/native/pages,
