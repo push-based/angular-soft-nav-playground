@@ -1,0 +1,53 @@
+# Checks every pull request: the unit tests, then every scenario clicked through in Chrome
+# (tools/matrix.mjs), split over three runners. The matrix fails only when a scenario is broken:
+# its page doesn't show what a step asked for, never gets there, or renders below the fold.
+# Whether Chrome reports a soft navigation is the finding, not a failure; the log is attached.
+name: Check
+
+on:
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: check-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm test
+
+  scenarios:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        shard: [1, 2, 3]
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-node@v5
+        with:
+          node-version: 26
+          cache: npm
+      - run: npm ci
+      - run: npm run build
+      # Google Chrome comes with the runner image; playwright-core drives it (CHROME_CHANNEL).
+      - run: node tools/matrix.mjs | tee matrix.txt
+        env:
+          SHARD: ${{ matrix.shard }}/3
+        shell: bash -o pipefail {0}
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: matrix-${{ matrix.shard }}
+          path: matrix.txt

@@ -7,7 +7,11 @@
 //   node tools/matrix.mjs polling # runs the scenarios whose path or library contains "polling",
 //                                 # or whose id is "polling" (e.g. `node tools/matrix.mjs N3`)
 //
-// Env: PORT (default 4317), CHROME_CHANNEL (default "chrome"), HEADED=1 to watch it, VARIANT to
+// Every step also checks that the page shows what the step should have led to (`shownFor`): a
+// scenario whose page doesn't change is 💥 broken, whatever Chrome reported, and the run exits 1.
+//
+// Env: PORT (default 4317), CHROME_CHANNEL (default "chrome"), HEADED=1 to watch it, SHARD=2/3 to
+// run every third scenario starting with the second (CI splits the run this way), VARIANT to
 // run a variant build (`VARIANT=zone npm run build` builds apps/web/dist-zone; see vite.config.ts),
 // BASE_URL to run against a server that's already up instead of starting the Node server, e.g.
 // `wrangler dev` or the deployed demo: BASE_URL=https://….workers.dev node tools/matrix.mjs
@@ -21,6 +25,19 @@ const BASE = process.env.BASE_URL?.replace(/\/$/, '') ?? `http://localhost:${POR
 const filter = process.argv[2] ?? '';
 
 const VARIANT = process.env.VARIANT ?? '';
+const [shard, shards] = (process.env.SHARD ?? '1/1').split('/').map(Number);
+
+/**
+ * What the page must show once a step settles at `url`: the page card for a page in the path,
+ * query (`?tab=`), fragment or named outlet (`/b`, `?tab=b`, `#b`, `(panel:b)`), or the query in
+ * the results line of a search (`?q=swi`). Null when the URL names neither.
+ */
+function shownFor(url) {
+  const q = /[?&]q=([^&#]*)/.exec(url);
+  if (q) return { testid: 'result-count', text: `“${decodeURIComponent(q[1])}”` };
+  const page = /(?:\/|[?&]tab=|#|panel:)([a-c])(?=$|[?#&)])/.exec(url)?.[1];
+  return page ? { testid: 'page-title', text: `Page ${page.toUpperCase()}` } : null;
+}
 
 /**
  * Clicks b → c → a → b, each expected to produce one soft navigation to that page's URL (`url`,
@@ -31,6 +48,8 @@ const pageClicks = (scenario, { timeoutMs = 3000, url = '/{page}', expectNone = 
     label: `click ${p}`,
     act: (page) => page.click(`[data-testid="nav-${p}"]`),
     expect: expectNone ? [] : [`/scenarios/${scenario}${url.replaceAll('{page}', p)}`],
+    // A control (e.g. skipLocationChange) still renders the page it was asked for.
+    shows: shownFor(url.replaceAll('{page}', p)),
     timeout: timeoutMs,
   }));
 
@@ -140,11 +159,23 @@ function recordInteractions() {
 const creditedTo = (interactions, startTime) =>
   interactions.filter((i) => i.t <= startTime + 1).at(-1);
 
+/** The text of what the page shows: its page card's title, or a search's results line. */
+const pageText = (page) =>
+  page.evaluate(
+    () =>
+      [...document.querySelectorAll('[data-testid="page-title"], [data-testid="result-count"]')]
+        .map((el) => el.textContent.trim())
+        .join(' | ') || null,
+  );
+
 async function runStep(page, step) {
   const stepStart = await page.evaluate(() => performance.now());
   const before = await page.evaluate(() => window.__softNavLog.entries.length);
-  await step.act(page);
   const last = step.expect.at(-1);
+  // A step that shouldn't navigate (opening a dialog, typing before Enter) must leave the page
+  // as it was. Not as the URL says: with urlUpdateStrategy 'eager' the URL changes first.
+  const unchanged = last === undefined && !step.shows ? await pageText(page) : undefined;
+  await step.act(page);
   if (last === undefined) {
     // A control: nothing to wait for but time.
     await page.waitForTimeout(step.timeout ?? 3000);
@@ -191,11 +222,17 @@ async function runStep(page, step) {
       paintBeforeUrl: urlChange !== undefined && paint < urlChange.t,
     };
   });
+  const shown = await pageText(page);
+  const target = step.shows ?? (last === undefined ? null : shownFor(last));
+  const want = target ? target.text : unchanged !== undefined ? unchanged : null;
+  const rendered = want === null || (target ? (shown?.includes(want) ?? false) : shown === want);
   const urlsMatch =
     reported.length === step.expect.length && reported.every((r, i) => r.url === step.expect[i]);
   const verdict = offscreen
     ? 'offscreen'
-    : step.expect.length === 0
+    : !rendered
+      ? 'broken'
+      : step.expect.length === 0
       ? reported.length === 0
         ? 'quiet'
         : 'unexpected'
@@ -207,7 +244,7 @@ async function runStep(page, step) {
       : urlsMatch && reported.every((r) => r.inStep && !r.paintBeforeUrl)
         ? 'detected'
         : 'wrong';
-  return { label: step.label, verdict, reported, navigatedTo: url, expected: step.expect, offscreen };
+  return { label: step.label, verdict, reported, navigatedTo: url, expected: step.expect, offscreen, want, shown };
 }
 
 async function waitForServer() {
@@ -229,7 +266,7 @@ const server = process.env.BASE_URL
       stdio: 'ignore',
     });
 
-const ICON = { detected: '✅', quiet: '✅', missed: '❌', stuck: '💥', wrong: '⚠️ ', unexpected: '⚠️ ', offscreen: '🚫' };
+const ICON = { detected: '✅', quiet: '✅', missed: '❌', stuck: '💥', broken: '💥', wrong: '⚠️ ', unexpected: '⚠️ ', offscreen: '🚫' };
 /** Verdicts that count as passing: a soft navigation where one should be, none where none should. */
 const PASS = new Set(['detected', 'quiet']);
 let exitCode = 0;
@@ -240,7 +277,10 @@ try {
   if (!filter) writeFileSync(new URL('../results/scenarios.json', import.meta.url), JSON.stringify(all, null, 2));
   const scenarios = all
     .filter((s) => s.path.includes(filter) || s.id === filter || s.library.toLowerCase().includes(filter.toLowerCase()))
+    .filter((_, i) => i % shards === shard - 1)
     .map(toRun);
+  /** Scenarios whose page didn't do what the step asked: a bug in the app, not a finding. */
+  const broken = [];
   const browser = await chromium.launch({
     channel: process.env.CHROME_CHANNEL ?? 'chrome',
     headless: !process.env.HEADED,
@@ -261,6 +301,7 @@ try {
     for (const step of scenario.steps) results.push(await runStep(page, step));
     await context.close();
 
+    if (results.some((r) => ['stuck', 'broken', 'offscreen'].includes(r.verdict))) broken.push(scenario.id);
     const ok = results.filter((r) => PASS.has(r.verdict)).length;
     console.log(`${scenario.id}  ${ok}/${results.length}`);
     for (const r of results) {
@@ -281,10 +322,15 @@ try {
         console.log(`  ${ICON.offscreen} ${r.label.padEnd(22)} page rendered below the fold; fix the scenario's layout`);
         continue;
       }
-      console.log(`  ${ICON[r.verdict]} ${r.label.padEnd(22)} ${detail}`);
+      const note = r.verdict === 'broken' ? `; but the page shows ${JSON.stringify(r.shown)}, expected ${JSON.stringify(r.want)}` : '';
+      console.log(`  ${ICON[r.verdict]} ${r.label.padEnd(22)} ${detail}${note}`);
     }
   }
   await browser.close();
+  if (broken.length) {
+    console.error(`\n${broken.length} scenario(s) didn't render what their steps asked for: ${broken.join(', ')}`);
+    exitCode = 1;
+  }
 } catch (error) {
   console.error(error);
   exitCode = 1;
