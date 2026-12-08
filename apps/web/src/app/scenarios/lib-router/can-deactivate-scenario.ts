@@ -31,6 +31,10 @@ import { LeaveDialog } from './leave-dialog';
     .leave {
       max-width: 24rem;
     }
+    /* .pb-card sets display, which would otherwise show the dialog while it's closed. */
+    .leave:not([open]) {
+      display: none;
+    }
     .actions {
       padding: 0;
       justify-content: flex-end;
