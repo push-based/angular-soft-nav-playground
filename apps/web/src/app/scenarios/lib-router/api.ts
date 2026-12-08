@@ -1,4 +1,4 @@
-import type { Express } from 'express';
+import type { Hono } from 'hono';
 
-/** Endpoints this library's scenarios call, added to the Express server (dev and prod). */
-export function registerApi(_app: Express): void {}
+/** Endpoints this library's scenarios call, added to the API (src/api/api.ts). */
+export function registerApi(_api: Hono): void {}

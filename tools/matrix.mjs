@@ -8,14 +8,16 @@
 //                                 # or whose id is "polling" (e.g. `node tools/matrix.mjs N3`)
 //
 // Env: PORT (default 4317), CHROME_CHANNEL (default "chrome"), HEADED=1 to watch it, VARIANT to
-// run a variant build (`VARIANT=zone npm run build` builds apps/web/dist-zone; see vite.config.ts).
+// run a variant build (`VARIANT=zone npm run build` builds apps/web/dist-zone; see vite.config.ts),
+// BASE_URL to run against a server that's already up instead of starting the Node server, e.g.
+// `wrangler dev` or the deployed demo: BASE_URL=https://….workers.dev node tools/matrix.mjs
 import { spawn } from 'node:child_process';
 import { writeFileSync } from 'node:fs';
 import { fileURLToPath } from 'node:url';
 import { chromium } from 'playwright-core';
 
 const PORT = process.env.PORT ?? '4317';
-const BASE = `http://localhost:${PORT}`;
+const BASE = process.env.BASE_URL?.replace(/\/$/, '') ?? `http://localhost:${PORT}`;
 const filter = process.argv[2] ?? '';
 
 const VARIANT = process.env.VARIANT ?? '';
@@ -219,11 +221,13 @@ async function waitForServer() {
 }
 
 const root = fileURLToPath(new URL('..', import.meta.url));
-const server = spawn(process.execPath, [`apps/web/dist${VARIANT && `-${VARIANT}`}/server/server.js`], {
-  cwd: root,
-  env: { ...process.env, PORT },
-  stdio: 'ignore',
-});
+const server = process.env.BASE_URL
+  ? null
+  : spawn(process.execPath, [`apps/web/dist${VARIANT && `-${VARIANT}`}/server/server.js`], {
+      cwd: root,
+      env: { ...process.env, PORT },
+      stdio: 'ignore',
+    });
 
 const ICON = { detected: '✅', quiet: '✅', missed: '❌', stuck: '💥', wrong: '⚠️ ', unexpected: '⚠️ ', offscreen: '🚫' };
 /** Verdicts that count as passing: a soft navigation where one should be, none where none should. */
@@ -285,6 +289,6 @@ try {
   console.error(error);
   exitCode = 1;
 } finally {
-  server.kill();
+  server?.kill();
 }
 process.exit(exitCode);

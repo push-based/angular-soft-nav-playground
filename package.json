@@ -5,7 +5,10 @@
   "scripts": {
     "dev": "vite dev apps/web",
     "build": "vite build apps/web",
+    "build:cloudflare": "vite build apps/web && node tools/cloudflare.mjs",
     "start": "node apps/web/dist/server/server.js",
+    "preview:cloudflare": "npm run build:cloudflare && wrangler dev",
+    "deploy": "npm run build:cloudflare && wrangler deploy",
     "test": "vitest run",
     "matrix": "npm run build && node tools/matrix.mjs"
   },
@@ -19,6 +22,7 @@
     "@angular/router": "22.3.2",
     "@angular/ssr": "22.3.0",
     "@apollo/client": "4.3.9",
+    "@hono/node-server": "2.1.11",
     "@ngrx/component-store": "22.0.1",
     "@ngrx/effects": "22.0.1",
     "@ngrx/operators": "22.0.1",
@@ -32,8 +36,8 @@
     "@rx-angular/template": "22.0.0",
     "@tanstack/angular-query": "5.108.7",
     "apollo-angular": "14.2.0",
-    "express": "5.3.0",
     "graphql": "16.11.0",
+    "hono": "5.0.0",
     "rxjs": "7.8.2",
     "tslib": "2.8.1",
     "zone.js": "0.16.3"
@@ -42,12 +46,12 @@
     "@angular/compiler-cli": "22.3.2",
     "@angular/platform-browser-dynamic": "22.3.2",
     "@push-based/vite-plugin-ngp": "0.4.6",
-    "@types/express": "5.0.6",
     "@types/node": "26.6.5",
     "playwright-core": "1.65.2",
     "typescript": "6.0.3",
     "vite": "8.3.4",
-    "vitest": "5.0.4"
+    "vitest": "5.0.4",
+    "wrangler": "4.172.0"
   },
   "allowScripts": {
     "esbuild": false,

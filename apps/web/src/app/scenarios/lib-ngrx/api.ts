@@ -1,4 +1,5 @@
-import type { Express } from 'express';
+import type { Hono } from 'hono';
+import { sleep } from '../../../api/state';
 
 /** What N4's search box searches. */
 const NGRX_APIS = [
@@ -9,12 +10,13 @@ const NGRX_APIS = [
   'withReducer', 'withState',
 ];
 
-/** Endpoints this library's scenarios call, added to the Express server (dev and prod). */
-export function registerApi(app: Express): void {
+/** Endpoints this library's scenarios call, added to the API (src/api/api.ts). */
+export function registerApi(api: Hono): void {
   /** N4: the search API behind the store's loadByQuery. Answers after 200 ms, like a real one. */
-  app.get('/api/ngrx/search', (req, res) => {
-    const q = String(req.query['q'] ?? '').toLowerCase();
-    const results = NGRX_APIS.filter((api) => api.toLowerCase().includes(q));
-    setTimeout(() => res.json(results), 200);
+  api.get('/api/ngrx/search', async (c) => {
+    const q = (c.req.query('q') ?? '').toLowerCase();
+    const results = NGRX_APIS.filter((name) => name.toLowerCase().includes(q));
+    await sleep(200);
+    return c.json(results);
   });
 }

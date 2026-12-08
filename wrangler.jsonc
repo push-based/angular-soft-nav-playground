@@ -1,0 +1,19 @@
+// The public demo on Cloudflare Workers. `npm run deploy` builds and deploys it; pushes to main
+// deploy through .github/workflows/deploy.yml.
+{
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "angular-soft-nav-playground",
+  "main": "apps/web/src/worker.ts",
+  "compatibility_date": "2026-12-01",
+  "assets": {
+    // The default build, with index.csr.html from tools/cloudflare.mjs.
+    "directory": "apps/web/dist/client",
+    "binding": "ASSETS",
+    // /scenarios/router-link/a serves scenarios/router-link/a/index.html, with no redirect to a/.
+    "html_handling": "drop-trailing-slash",
+    // Unmatched URLs go to the Worker: the client-rendered pages.
+    "not_found_handling": "none",
+    "run_worker_first": ["/api/*", "/graphql"]
+  },
+  "observability": { "enabled": true }
+}
