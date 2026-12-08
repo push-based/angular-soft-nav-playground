@@ -69,32 +69,4 @@ export const scenarios: Scenario[] = [
       { label: 'Angular docs: Signal Forms submission, handling side effects', url: 'https://angular.dev/guide/forms/signals/form-submission' },
     ],
   },
-  {
-    id: 'A6',
-    library: 'Native Observable',
-    path: 'angular-native-observable',
-    title: "Native Observable: when('click') → navigate",
-    description:
-      "The browser's own Observable, no Angular event binding: one delegated host.when('click').map(…).filter(…) subscription reads the clicked button's page and calls router.navigate() in the subscriber. The control for A7.",
-    links: [
-      { label: 'WICG explainer: when(\'click\').filter() over a container', url: 'https://github.com/WICG/observable' },
-      { label: 'WICG Observable spec', url: 'https://wicg.github.io/observable/' },
-      { label: 'MDN: EventTarget.when()', url: 'https://developer.mozilla.org/en-US/docs/Web/API/EventTarget/when' },
-      { label: 'Chrome Platform Status: Observable API, shipped in 135', url: 'https://chromestatus.com/feature/5154593776599040' },
-      { label: 'Chrome 135 release notes: Observable API', url: 'https://developer.chrome.com/release-notes/135' },
-    ],
-  },
-  {
-    id: 'A7',
-    library: 'Native Observable',
-    path: 'angular-native-observable-fetch',
-    title: "Native Observable: when('click').switchMap(fetch) → navigate",
-    description:
-      "As A6, with .switchMap() to a fetch() of /api/slow (300 ms) before navigating. The mapper returns a Promise, which the native switchMap converts with Observable.from().",
-    links: [
-      { label: 'MDN: Observable.switchMap() with fetch()', url: 'https://developer.mozilla.org/en-US/docs/Web/API/Observable/switchMap' },
-      { label: 'WICG Observable spec: switchMap()', url: 'https://wicg.github.io/observable/#dom-observable-switchmap' },
-      { label: 'Chrome Platform Status: Observable API, shipped in 135', url: 'https://chromestatus.com/feature/5154593776599040' },
-    ],
-  },
 ];
