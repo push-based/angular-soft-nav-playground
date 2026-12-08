@@ -11,7 +11,8 @@
     "deploy": "npm run build:cloudflare && wrangler deploy ${VARIANT:+--env $VARIANT}",
     "deploy:all": "for v in '' zone eager-url view-transitions platform-navigation; do VARIANT=$v npm run deploy || exit 1; done",
     "test": "vitest run",
-    "matrix": "npm run build && node tools/matrix.mjs"
+    "matrix": "npm run build && node tools/matrix.mjs",
+    "e2e": "vitest run --config e2e/vitest.config.ts"
   },
   "dependencies": {
     "@angular/common": "22.3.2",

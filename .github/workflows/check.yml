@@ -1,11 +1,15 @@
-# Checks every pull request: the unit tests, then every scenario clicked through in Chrome
-# (tools/matrix.mjs), split over three runners. The matrix fails only when a scenario is broken:
-# its page doesn't show what a step asked for, never gets there, or renders below the fold.
-# Whether Chrome reports a soft navigation is the finding, not a failure; the log is attached.
+# Checks every pull request and push to main: the unit tests, then the e2e suite (npm run e2e), which
+# clicks through every scenario in Chrome for each build, split over four runners per build. It
+# fails when a step's page doesn't show what the step asked for, when a step that should navigate
+# doesn't meet the soft-navigation heuristic (its interaction reached the page, a same-document URL
+# change, new content on screen after it), or when Chrome's verdict differs from the one documented
+# in results/summary.json (RESULTS.md, the README). See e2e/soft-navigation.e2e.mjs.
 name: Check
 
 on:
   pull_request:
+  push:
+    branches: [main]
   workflow_dispatch:
 
 concurrency:
@@ -27,12 +31,18 @@ jobs:
       - run: npm ci
       - run: npm test
 
-  scenarios:
+  e2e:
+    name: e2e (${{ matrix.build }}, ${{ matrix.shard }}/4)
     runs-on: ubuntu-latest
+    timeout-minutes: 30
     strategy:
       fail-fast: false
       matrix:
-        shard: [1, 2, 3]
+        build: [default, zone, eager-url, view-transitions, platform-navigation]
+        shard: [1, 2, 3, 4]
+    env:
+      VARIANT: ${{ matrix.build != 'default' && matrix.build || '' }}
+      E2E_SHARD: ${{ matrix.shard }}/4
     steps:
       - uses: actions/checkout@v5
       - uses: actions/setup-node@v5
@@ -40,14 +50,7 @@ jobs:
           node-version: 26
           cache: npm
       - run: npm ci
-      - run: npm run build
       # Google Chrome comes with the runner image; playwright-core drives it (CHROME_CHANNEL).
-      - run: node tools/matrix.mjs | tee matrix.txt
-        env:
-          SHARD: ${{ matrix.shard }}/3
-        shell: bash -o pipefail {0}
-      - if: always()
-        uses: actions/upload-artifact@v4
-        with:
-          name: matrix-${{ matrix.shard }}
-          path: matrix.txt
+      - run: google-chrome --version
+      - run: npm run build
+      - run: npm run e2e

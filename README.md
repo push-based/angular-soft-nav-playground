@@ -99,8 +99,8 @@ App-wide settings are separate builds (`apps/web/src/variant.ts`), one column ea
 |---|---|
 | `zone`: zone.js, `eventCoalescing: true`, async/await downleveled | **The await mitigation stops working.** P19b, P20b, P25, O21 and NO13 go from ✅ to ❌. zone.js replaces `Promise` with `ZoneAwarePromise`, which runs reactions from its own microtask queue. The continuation then takes the context of the task that *resolved* the promise. That's consistent with RT17 flipping to ✅: under zone.js the "Leave" click gets the credit. **Native Observable breaks:** `Observable.from()`, `switchMap()` and `flatMap()` reject zone.js's `Promise` ("Cannot convert value to an Observable…"), so NO2, NO3, NO4 and NO12 never navigate (💥). That's a zone.js / Observable API incompatibility, not a soft-navigation result. |
 | `eager-url`: `urlUpdateStrategy: 'eager'` | No difference. |
-| `view-transitions`: `withViewTransitions()` | Navigations that change the URL ~10 ms after the input paint are reported with a paint ~1 ms before the URL change. That covers per-keystroke search (6b, F4) and single steps of NO5, T2 and G2. The strict check marks them ⚠️. This looks like the transition's paint racing the URL update, not a lost navigation. |
-| `platform-navigation`: `withExperimentalPlatformNavigation()` | Per-keystroke search (6b, F4) reports only the first keystroke of each burst. NO16 deviated on one step because of leftover text in the input. |
+| `view-transitions`: `withViewTransitions()` | Navigations that change the URL ~10 ms after the input paint are reported with a paint ~1 ms before the URL change. That covers per-keystroke search (6b, F4), NO5's confirming clicks, and some or all steps of T2 and G2 (how many varies between runs). The strict check marks them ⚠️. The paint is stamped at the start of the frame that applies the URL change (0–1 ms before it locally, up to 12 ms on slower CI runners), and whether that frame or the next is reported changes from run to run, so the e2e suite counts a paint up to one frame (16 ms) before the URL change as detected. This looks like the transition's paint racing the URL update, not a lost navigation. |
+| `platform-navigation`: `withExperimentalPlatformNavigation()` | **Per-keystroke search breaks** (6b, F4, 💥): only the first keystroke of each burst navigates, so the URL and the results stay at `?q=s` while the box says "swi". Chrome reports that first navigation correctly. NO16's second Enter searches for "tchswi": the typed text lands in front of the previous query (💥). These are router or app behaviour in this build, not soft-navigation results. |
 
 Not covered yet:
 - clicks before hydration (SSR event replay)
@@ -124,8 +124,18 @@ You need Node 26 or later, and Google Chrome installed for the matrix. Soft navi
 | `VARIANT=zone npm run build` | Builds a variant into `apps/web/dist-zone/`: `zone`, `eager-url`, `view-transitions` or `platform-navigation` |
 | `VARIANT=zone node tools/matrix.mjs > results/zone.txt` | Runs the matrix on that build and saves the log |
 | `node tools/results.mjs` | Turns the logs in `results/` into RESULTS.md |
+| `npm run e2e` | Runs every scenario on the build (`VARIANT=zone npm run e2e` for a variant) and fails if a result differs from `results/summary.json`, or if a step that should navigate doesn't meet the soft-navigation heuristic |
 
 `node tools/matrix.mjs polling` runs only the scenarios whose path contains `polling`; `HEADED=1` shows the browser. On any page of the app, the panel at the bottom right lists the soft navigations Chrome has reported.
+
+### E2E
+
+`npm run e2e` (`e2e/soft-navigation.e2e.mjs`) runs the same steps as the matrix and checks each one two ways:
+
+1. **The heuristic's conditions held**, measured in the page without asking Chrome: the step's click or keystroke reached the page, the URL changed in the same document to the expected URL, and new content appeared on screen after that URL change. Chrome has to report a navigation like that, so a miss is Chrome's, not a broken scenario's.
+2. **Chrome's verdict is the documented one**: detected, missed, wrong, stuck or off screen, step by step, as in `results/summary.json` (the data behind RESULTS.md and this README).
+
+`.github/workflows/check.yml` runs it on every pull request and push to `main`, for each of the five builds in four shards, in the Chrome stable the runner ships. Each step also has to render what it asked for (the page card or the search query); a page that doesn't is 💥 broken. When a result changes for a real reason (a new Chrome, a fixed scenario), rerun the matrix for that build and commit the new logs and the regenerated RESULTS.md and summary. The matrix log also flags a step that misses the heuristic with `↳ heuristic not met`. `E2E_FILTER=polling` and `E2E_SHARD=2/4` narrow a local run.
 
 Each scenario page links, under “About this scenario”, the docs and source its pattern comes from, to show these are the patterns the libraries teach. `node tools/matrix.mjs NgRx` runs one library, `node tools/matrix.mjs N3` one scenario.
 
@@ -139,7 +149,9 @@ Each scenario page links, under “About this scenario”, the docs and source i
 | `results/`, `RESULTS.md`          | Matrix logs per build, and the table generated from them                                      |
 | `apps/web/src/app/soft-nav`       | The `soft-navigation` observer and the panel that shows its entries                          |
 | `apps/web/src/server.ts`          | The Express server: `/api/slow`, `/api/status`, `/api/scenarios`, and each library's `api.ts`  |
-| `tools/matrix.mjs`                | The Playwright runner behind `npm run matrix`                                                 |
+| `tools/runner.mjs`                | Drives a scenario in Chrome and judges each step: Chrome's verdict and the heuristic's conditions |
+| `tools/matrix.mjs`                | Prints the matrix log behind `npm run matrix`                                                 |
+| `e2e/`                            | The e2e suite behind `npm run e2e`: checks every step against `results/summary.json`          |
 | `tools/results.mjs`               | Generates RESULTS.md from `results/*.txt`                                                     |
 | `libs/design-system`              | The PushBased design system: tokens, `.pb-*` component classes and the logo                   |
 
