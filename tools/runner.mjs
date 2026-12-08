@@ -171,6 +171,13 @@ function recordInteractions() {
   }).observe(document, { childList: true, subtree: true, characterData: true });
 }
 
+/**
+ * How far before the URL change a reported paint may be timestamped and still belong to the
+ * frame that applied it. The recorded results split cleanly: 0–1 ms (view transitions) or 275 ms
+ * and more (a paint from before the navigation, e.g. a debounced search).
+ */
+export const SAME_FRAME_MS = 2;
+
 /** The last recorded interaction at or before `startTime`: the one Chrome most likely credited. */
 const creditedTo = (interactions, startTime) =>
   interactions.filter((i) => i.t <= startTime + 1).at(-1);
@@ -272,6 +279,7 @@ async function runStep(page, step) {
       urlMs: urlChange ? Math.round(urlChange.t - e.startTime) : undefined,
       // The paint Chrome reports must come after the URL change it belongs to.
       paintBeforeUrl: urlChange !== undefined && paint < urlChange.t,
+      paintLeadMs: urlChange === undefined ? undefined : urlChange.t - paint,
     };
   });
   // Every step also checks that the page shows what the step should have led to: a scenario
@@ -298,9 +306,17 @@ async function runStep(page, step) {
       : urlsMatch && reported.every((r) => r.inStep && !r.paintBeforeUrl)
         ? 'detected'
         : 'wrong';
+  // Wrong only because the paint is timestamped within a frame before the URL change: under
+  // withViewTransitions() the frame that applies the URL change is stamped when it starts, and
+  // whether it or the next one is reported changes from run to run.
+  const race =
+    verdict === 'wrong' &&
+    urlsMatch &&
+    reported.every((r) => r.inStep && (!r.paintBeforeUrl || r.paintLeadMs <= SAME_FRAME_MS));
   return {
     label: step.label,
     verdict,
+    race,
     reported,
     navigatedTo: url,
     expected: step.expect,
