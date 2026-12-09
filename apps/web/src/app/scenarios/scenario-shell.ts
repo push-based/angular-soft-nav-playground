@@ -82,7 +82,7 @@ import { scenario } from './scenarios';
         <span class="ui-eyebrow">Try it</span>
         {{
           info().instructions ??
-            'Click between the pages. Each click should add one entry to the soft navigations panel.'
+            'Click between the pages. The panel shows what Chrome made of each click.'
         }}
       </p>
       <nav class="pb-row tabs">
