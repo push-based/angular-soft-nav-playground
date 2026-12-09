@@ -145,9 +145,10 @@ function recordInteractions() {
     );
   }
 
-  // The page's content: what the router renders, not the shell, the code below the page or the
-  // panel that lists Chrome's entries (it renders after Chrome reports one, so it would count).
-  const inPage = (el) => el?.closest('main.ui-main') && !el.closest('app-scenario-code');
+  // The page's content: what the router renders, not the shell, the code and the previous/next
+  // links below the page, or the panel that lists the navigations (it's drawn after one, so it
+  // would count).
+  const inPage = (el) => el?.closest('main.ui-main') && !el.closest('app-scenario-code, app-scenario-pager');
   const element = (n) => (n.nodeType === Node.ELEMENT_NODE ? n : n.parentElement);
   const hasContent = (n) =>
     n.nodeType === Node.TEXT_NODE
