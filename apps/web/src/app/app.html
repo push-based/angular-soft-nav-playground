@@ -30,6 +30,17 @@
       </label>
       <span class="ui-chip ui-chip--outline ui-hide-sm">{{ changeDetection }}</span>
     </div>
+    <a
+      class="pb-btn pb-btn-ghost repo"
+      [href]="repo"
+      target="_blank"
+      rel="noopener"
+      aria-label="The playground on GitHub"
+      title="The playground’s code on GitHub"
+    >
+      <app-github-mark />
+      <span class="ui-hide-sm">GitHub</span>
+    </a>
   </header>
 
   <nav id="scenario-nav" class="ui-nav" aria-label="Scenarios">

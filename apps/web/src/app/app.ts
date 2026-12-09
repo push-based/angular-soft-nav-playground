@@ -3,6 +3,7 @@ import { Component, computed, inject, signal } from '@angular/core';
 import { toSignal } from '@angular/core/rxjs-interop';
 import { NavigationEnd, Router, RouterLink, RouterOutlet } from '@angular/router';
 import { filter, map } from 'rxjs';
+import { GithubMark, REPO } from './github';
 import { BUILDS, CURRENT_BUILD, deploymentOf } from './results/results';
 import { ScenarioCode } from './scenarios/scenario-code';
 import { ScenarioNav } from './scenarios/scenario-nav';
@@ -12,7 +13,7 @@ import { VARIANT } from '../variant';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterOutlet, ScenarioCode, ScenarioNav, ScenarioPager, SoftNavPanel],
+  imports: [GithubMark, RouterLink, RouterOutlet, ScenarioCode, ScenarioNav, ScenarioPager, SoftNavPanel],
   templateUrl: './app.html',
   host: { '(document:keydown.escape)': 'navOpen.set(false)' },
   styleUrl: './app.css',
@@ -22,6 +23,7 @@ export class App {
   protected readonly navOpen = signal(false);
   protected readonly build = CURRENT_BUILD;
   protected readonly builds = BUILDS;
+  protected readonly repo = REPO;
   private readonly document = inject(DOCUMENT);
   protected readonly changeDetection = VARIANT === 'zone' ? 'zone.js' : 'zoneless';
 

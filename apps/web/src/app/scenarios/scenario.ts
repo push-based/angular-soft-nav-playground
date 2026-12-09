@@ -47,6 +47,11 @@ export interface Scenario {
   instructions?: string;
   /** Docs and source that use the same pattern, so it's clear the pattern is a real one. */
   links?: { label: string; url: string }[];
+  /**
+   * Its folder under apps/web/src/app/scenarios, for the link to its code on GitHub. SCENARIOS
+   * sets it: the library's folder, or the scenario's path for the core scenarios.
+   */
+  dir?: string;
   /** How the matrix drives it. Defaults to `{ kind: 'pages' }`. */
   test?: ScenarioTest;
 }

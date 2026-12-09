@@ -1,8 +1,7 @@
 import { Component, computed, inject, input } from '@angular/core';
 import { DomSanitizer } from '@angular/platform-browser';
 import { SNIPPETS } from 'virtual:scenario-snippets';
-
-const SOURCE = 'https://github.com/push-based/angular-soft-nav-playground/blob/main/';
+import { fileUrl } from '../github';
 
 /**
  * The scenario's code, below everything the scenario renders: the regions marked
@@ -40,7 +39,7 @@ export class ScenarioCode {
   protected readonly snippets = computed(() =>
     (SNIPPETS[this.path()] ?? []).map((s) => ({
       ...s,
-      url: `${SOURCE}${s.file}#L${s.start}-L${s.end}`,
+      url: fileUrl(s.file, s),
       // Generated at build time by Shiki from this repository's own sources; Angular's sanitizer
       // would strip the inline color styles.
       html: this.sanitizer.bypassSecurityTrustHtml(s.html),
