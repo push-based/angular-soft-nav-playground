@@ -1,5 +1,6 @@
 import { Component, computed, input } from '@angular/core';
 import { RouterLink, RouterOutlet } from '@angular/router';
+import { GithubMark, scenarioDirUrl } from '../github';
 import { BUILDS, CURRENT_BUILD, result, VERDICTS } from '../results/results';
 import { counterparts } from './pairs';
 import { scenario } from './scenarios';
@@ -10,7 +11,7 @@ import { scenario } from './scenarios';
  */
 @Component({
   selector: 'app-scenario-shell',
-  imports: [RouterLink, RouterOutlet],
+  imports: [GithubMark, RouterLink, RouterOutlet],
   template: `
     <header class="head">
       <div class="tags">
@@ -32,6 +33,18 @@ import { scenario } from './scenarios';
               </a>
             }
           </span>
+        }
+        @if (info().dir; as dir) {
+          <a
+            class="source"
+            [href]="sourceUrl(dir)"
+            target="_blank"
+            rel="noopener"
+            [title]="'This scenario’s code on GitHub: apps/web/src/app/scenarios/' + dir"
+          >
+            <app-github-mark />
+            Code on GitHub
+          </a>
         }
       </div>
       <div class="title-row">
@@ -143,6 +156,30 @@ import { scenario } from './scenarios';
       font-size: 0.8125rem;
       line-height: 1.25rem;
       color: var(--color-text-muted);
+    }
+    /* At the line's end, after the compare links if there are any. */
+    .source {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1-5);
+      margin-left: auto;
+      padding: 0 var(--space-2);
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      box-shadow: inset 0 0 0 1px var(--color-neutral-200);
+      color: var(--color-neutral-800);
+      font-size: 0.8125rem;
+      line-height: 1.25rem;
+      font-weight: 500;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+    .compare + .source {
+      margin-left: 0;
+    }
+    .source:hover {
+      box-shadow: inset 0 0 0 1px var(--color-primary-400);
+      color: var(--color-primary-700);
     }
     .compare-label {
       flex: none;
@@ -311,6 +348,7 @@ export class ScenarioShell {
   /** The scenario's path in SCENARIOS. */
   readonly path = input.required<string>();
   protected readonly info = computed(() => scenario(this.path()));
+  protected readonly sourceUrl = scenarioDirUrl;
 
   protected readonly verdicts = VERDICTS;
   protected readonly build = CURRENT_BUILD;

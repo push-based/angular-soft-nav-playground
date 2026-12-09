@@ -64,6 +64,7 @@ const CORE: Scenario[] = [
     id: '5a',
     library: 'RxJS',
     path: 'polling-click',
+    dir: 'polling',
     title: 'Polling started by the click',
     description:
       'The click starts timer(0, 500) → GET /api/status → first(done) → router.navigate(). The job takes 1.5 s, so the navigation runs from a later tick of an interval the click created.',
@@ -76,6 +77,7 @@ const CORE: Scenario[] = [
     id: '5b',
     library: 'RxJS',
     path: 'polling-background',
+    dir: 'polling',
     title: 'Polling that was already running',
     description:
       'An app-wide interval(1000) poll, started at bootstrap like a notifications or order-status service. The click only records what it waits for; a later tick of the poll checks /api/status and navigates.',
@@ -89,6 +91,7 @@ const CORE: Scenario[] = [
     id: '5c',
     library: 'NgRx',
     path: 'polling-click-ngrx',
+    dir: 'polling-ngrx',
     title: 'NgRx: an effect polls after the click',
     description:
       'The click dispatches Pay. An effect polls with timer(0, 500) + switchMap + first(done) and dispatches Confirmed; another effect navigates.',
@@ -101,6 +104,7 @@ const CORE: Scenario[] = [
     id: '5d',
     library: 'NgRx',
     path: 'polling-background-ngrx',
+    dir: 'polling-ngrx',
     title: 'NgRx: a poll started on ROOT_EFFECTS_INIT',
     description:
       'The click dispatches Requested, which the reducer stores. A root effect that started polling on ROOT_EFFECTS_INIT reads it with concatLatestFrom, checks /api/status and dispatches Confirmed; another effect navigates.',
@@ -114,6 +118,7 @@ const CORE: Scenario[] = [
     id: '6a',
     library: 'RxJS',
     path: 'search-debounced',
+    dir: 'search',
     title: 'Search synced to the URL, debounced',
     description:
       'Keystrokes go through debounceTime(300) and distinctUntilChanged(), then router.navigate([], { queryParams: { q } }). The results render from the URL. RxJS runs the debounce timer on setInterval and reuses it, so the emission descends from the first keystroke of a burst.',
@@ -132,6 +137,7 @@ const CORE: Scenario[] = [
     id: '6b',
     library: 'RxJS',
     path: 'search-every-key',
+    dir: 'search',
     title: 'Search synced to the URL, every keystroke',
     description: 'The control for 6a: the same search box, navigating on every keystroke without debounceTime.',
     instructions: 'Type a few letters. Each keystroke should add a soft navigation.',
@@ -144,6 +150,7 @@ const CORE: Scenario[] = [
     id: '7a',
     library: 'RxJS',
     path: 'render-raf',
+    dir: 'scheduled',
     title: 'Page renders on animationFrameScheduler',
     description:
       'routerLink navigation, but the page content arrives through observeOn(animationFrameScheduler): the router inserts an empty element and the text renders in a later animation frame.',
@@ -156,6 +163,7 @@ const CORE: Scenario[] = [
     id: '7b',
     library: 'RxAngular',
     path: 'render-rx-let',
+    dir: 'scheduled',
     title: 'RxAngular: page renders with rxLet',
     description:
       "routerLink navigation, but the page content renders through rxLet with RxAngular's default normal strategy, from its concurrent scheduler's MessageChannel task queue.",
@@ -169,6 +177,7 @@ const CORE: Scenario[] = [
     id: '7c',
     library: 'RxAngular',
     path: 'render-rx-let-busy',
+    dir: 'scheduled',
     title: 'RxAngular: rxLet with a busy scheduler',
     description:
       "As 7b, with a live ticker that re-renders through rxLet every 50 ms, like a dashboard with live data. RxAngular's scheduler is already working when the click happens, so the page may render in a task the click didn't start.",
@@ -181,17 +190,21 @@ const CORE: Scenario[] = [
 ];
 
 /** Every scenario, in the order they're meant to be run. */
+/** Sets `dir` where the scenario doesn't set its own. */
+const inDir = (dir: string) => (s: Scenario): Scenario => ({ dir, ...s });
+
 export const SCENARIOS: Scenario[] = [
-  ...CORE,
-  ...router,
-  ...timing,
-  ...nativeObservable,
-  ...angular,
-  ...ngrx,
-  ...ngxs,
-  ...rxAngular,
-  ...tanstackQuery,
-  ...apollo,
+  // The core scenarios each have a folder named after their path, unless they set `dir`.
+  ...CORE.map((s) => inDir(s.path)(s)),
+  ...router.map(inDir('lib-router')),
+  ...timing.map(inDir('lib-timing')),
+  ...nativeObservable.map(inDir('lib-native-observable')),
+  ...angular.map(inDir('lib-angular')),
+  ...ngrx.map(inDir('lib-ngrx')),
+  ...ngxs.map(inDir('lib-ngxs')),
+  ...rxAngular.map(inDir('lib-rx-angular')),
+  ...tanstackQuery.map(inDir('lib-tanstack-query')),
+  ...apollo.map(inDir('lib-apollo')),
 ];
 
 export function scenario(path: string): Scenario {
