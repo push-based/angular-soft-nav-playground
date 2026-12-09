@@ -39,7 +39,8 @@ import { neighbours } from './pairs';
       align-items: center;
       gap: var(--space-2);
       min-width: 0;
-      /* Both links on one line. */
+      /* Both links on one line: the cap includes the button's padding and border. */
+      box-sizing: border-box;
       max-width: calc(50% - var(--space-1-5));
       font-size: 0.875rem;
     }
