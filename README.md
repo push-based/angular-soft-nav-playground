@@ -10,6 +10,7 @@ Chrome 158, Angular 22.3, production build with SSR and hydration, 1280×720 vie
 
 - [RESULTS.md](RESULTS.md) has the full table, generated from the logs in `results/`.
 - Each scenario page links, under "About this scenario", the docs its pattern comes from.
+- A scenario with a counterpart (the same pattern, written the way Chrome detects and the way it doesn't) links it in its header: 5b links 5a, P24 links P25. The header also shows the recorded run step by step, and the links below the page step to the previous and next scenario.
 - The app's home page has a six-stop tour through the scenarios below, the rule as a list of linked scenarios, and one mark per scenario for the build you're in.
 
 ### The rule
@@ -164,6 +165,7 @@ Each scenario page links, under “About this scenario”, the docs and source i
 | --------------------------------- | -------------------------------------------------------------------------------------------- |
 | `apps/web/src/app/scenarios`      | The first scenarios, one folder each; `scenarios.ts` is the registry of every scenario          |
 | `apps/web/src/app/scenarios/lib-*`| One folder per library or group (`lib-router`, `lib-timing`, `lib-native-observable`, …): `scenarios.ts`, `routes.ts`, `providers.ts`, `api.ts` and components |
+| `apps/web/src/app/scenarios/pairs.ts` | Scenarios to compare: [detected, not detected] pairs, linked from each scenario's header |
 | `apps/web/src/variant.ts`         | The build variants: zone.js or zoneless, and app-wide router features                        |
 | `apps/web/src/app/findings.ts`    | The home page's tour and rule; `findings.spec.ts` checks every result they name against `results/summary.json` |
 | `results/`, `RESULTS.md`          | Matrix logs per build, and the table generated from them                                      |

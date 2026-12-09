@@ -156,11 +156,12 @@ export class SoftNavLog {
 
   /**
    * New content on screen in the scenario's page: what the router renders, not the shell, the
-   * code below the page or this panel. Read in the next frame, once layout is done for the paint
-   * anyway. The same check as tools/runner.mjs.
+   * code and the previous/next links below the page, or this panel. Read in the next frame, once
+   * layout is done for the paint anyway. The same check as tools/runner.mjs.
    */
   private recordContentChanges(): void {
-    const inPage = (el: Element | null) => !!el?.closest('main.ui-main') && !el.closest('app-scenario-code');
+    const inPage = (el: Element | null) =>
+      !!el?.closest('main.ui-main') && !el.closest('app-scenario-code, app-scenario-pager');
     const element = (n: Node) => (n instanceof Element ? n : n.parentElement);
     const media = 'img, svg, canvas, video';
     const hasContent = (n: Node) =>

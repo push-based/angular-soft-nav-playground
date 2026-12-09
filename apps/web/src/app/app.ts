@@ -6,12 +6,13 @@ import { filter, map } from 'rxjs';
 import { BUILDS, CURRENT_BUILD, deploymentOf } from './results/results';
 import { ScenarioCode } from './scenarios/scenario-code';
 import { ScenarioNav } from './scenarios/scenario-nav';
+import { ScenarioPager } from './scenarios/scenario-pager';
 import { SoftNavPanel } from './soft-nav/soft-nav-panel';
 import { VARIANT } from '../variant';
 
 @Component({
   selector: 'app-root',
-  imports: [RouterLink, RouterOutlet, ScenarioCode, ScenarioNav, SoftNavPanel],
+  imports: [RouterLink, RouterOutlet, ScenarioCode, ScenarioNav, ScenarioPager, SoftNavPanel],
   templateUrl: './app.html',
   host: { '(document:keydown.escape)': 'navOpen.set(false)' },
   styleUrl: './app.css',
@@ -33,7 +34,7 @@ export class App {
     { initialValue: this.router.url },
   );
   /**
-   * The open scenario's path, for its code below the page. A computed of the URL, so it only
+   * The open scenario's path, for its code and the previous and next links below the page. A computed of the URL, so it only
    * changes when the scenario does: navigating inside a scenario must not repaint the shell.
    */
   protected readonly scenarioPath = computed(() => /^\/scenarios\/([^/?#(]+)/.exec(this.url())?.[1] ?? null);

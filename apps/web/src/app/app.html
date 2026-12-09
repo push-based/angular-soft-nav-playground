@@ -41,6 +41,7 @@
     <router-outlet />
     @if (scenarioPath(); as path) {
       <app-scenario-code [path]="path" />
+      <app-scenario-pager [path]="path" />
     }
   </main>
 

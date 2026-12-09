@@ -1,6 +1,7 @@
 import { Component, computed, input } from '@angular/core';
-import { RouterOutlet } from '@angular/router';
+import { RouterLink, RouterOutlet } from '@angular/router';
 import { BUILDS, CURRENT_BUILD, result, VERDICTS } from '../results/results';
+import { counterparts } from './pairs';
 import { scenario } from './scenarios';
 
 /**
@@ -9,12 +10,29 @@ import { scenario } from './scenarios';
  */
 @Component({
   selector: 'app-scenario-shell',
-  imports: [RouterOutlet],
+  imports: [RouterLink, RouterOutlet],
   template: `
     <header class="head">
       <div class="tags">
         <span class="ui-chip ui-chip--brand">{{ info().id }}</span>
         <span class="ui-eyebrow">{{ info().library }}</span>
+        <!-- On the tags' line, so the scenario's pages stay where they were. -->
+        @if (compare().length) {
+          <span class="compare">
+            <span class="compare-label">Compare with</span>
+            @for (c of compare(); track c.id) {
+              <a class="compare-link" [routerLink]="c.link" [title]="c.tooltip">
+                @if (c.verdict) {
+                  <span class="ui-mark ui-mark--round" [attr.data-verdict]="c.verdict" aria-hidden="true">{{
+                    verdicts[c.verdict].icon
+                  }}</span>
+                }
+                <span class="ui-id">{{ c.id }}</span>
+                <span class="compare-title">{{ c.title }}</span>
+              </a>
+            }
+          </span>
+        }
       </div>
       <div class="title-row">
         <h1>{{ info().title }}</h1>
@@ -29,6 +47,13 @@ import { scenario } from './scenarios';
       @if (current(); as r) {
         <!-- One line: the scenario's pages must stay above the fold. The full meaning is under How it works. -->
         <p class="verdict-note">
+          <span class="recorded" role="img" [attr.aria-label]="'The matrix’s steps, in order: ' + recorded().join(', ')">
+            @for (step of r.steps; track $index) {
+              <span class="ui-mark" [attr.data-verdict]="step" [title]="'Step ' + ($index + 1) + ': ' + recorded()[$index]">{{
+                verdicts[step].icon
+              }}</span>
+            }
+          </span>
           <strong>{{ r.ok }} of {{ r.total }} steps as expected:</strong> {{ verdicts[r.verdict].hint }}.
         </p>
       }
@@ -104,6 +129,66 @@ import { scenario } from './scenarios';
       align-items: center;
       gap: var(--space-2);
       margin-bottom: var(--space-2);
+    }
+    /* The compare links share the tags' line without making it taller. */
+    .tags > :not(.compare) {
+      flex: none;
+    }
+    .compare {
+      display: flex;
+      align-items: center;
+      gap: var(--space-2);
+      min-width: 0;
+      margin-left: auto;
+      font-size: 0.8125rem;
+      line-height: 1.25rem;
+      color: var(--color-text-muted);
+    }
+    .compare-label {
+      flex: none;
+      white-space: nowrap;
+    }
+    .compare-link {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-1-5);
+      min-width: 0;
+      padding: 0 var(--space-2) 0 var(--space-0-5);
+      border-radius: var(--radius-full);
+      background: var(--color-surface);
+      box-shadow: inset 0 0 0 1px var(--color-neutral-200);
+      color: var(--color-neutral-800);
+      text-decoration: none;
+    }
+    .compare-link .ui-mark {
+      width: var(--space-4);
+      height: var(--space-4);
+      font-size: 0.625rem;
+    }
+    .compare-link:hover {
+      box-shadow: inset 0 0 0 1px var(--color-primary-400);
+      color: var(--color-primary-700);
+    }
+    .compare-link .ui-id {
+      flex: none;
+      min-width: 0;
+      color: inherit;
+    }
+    .compare-title {
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+    .recorded {
+      display: inline-flex;
+      gap: var(--space-0-5);
+      margin-right: var(--space-2);
+      vertical-align: text-bottom;
+    }
+    .recorded .ui-mark {
+      width: var(--space-4);
+      height: var(--space-4);
+      font-size: 0.625rem;
     }
     .verdict-note {
       margin: var(--space-1) 0 0;
@@ -213,6 +298,13 @@ import { scenario } from './scenarios';
       padding: 0;
       gap: var(--space-2);
     }
+    /* Phones: the counterpart's id and mark are enough. */
+    @media (max-width: 36rem) {
+      .compare-label,
+      .compare-title {
+        display: none;
+      }
+    }
   `,
 })
 export class ScenarioShell {
@@ -223,6 +315,23 @@ export class ScenarioShell {
   protected readonly verdicts = VERDICTS;
   protected readonly build = CURRENT_BUILD;
   protected readonly current = computed(() => result(this.info().id));
+  /** Each recorded step in words: a step can be as expected without a detection (a control). */
+  protected readonly recorded = computed(() =>
+    (this.current()?.steps ?? []).map((step) => (step === 'pass' ? 'as expected' : VERDICTS[step].label.toLowerCase())),
+  );
+  /** The same pattern with the other result, to open side by side (pairs.ts). */
+  protected readonly compare = computed(() =>
+    counterparts(this.info().id).map((s) => {
+      const verdict = result(s.id)?.verdict;
+      return {
+        id: s.id,
+        title: s.title,
+        link: `/scenarios/${s.path}`,
+        verdict,
+        tooltip: `${s.id} · ${s.title}${verdict ? ` — ${VERDICTS[verdict].label} in the ${CURRENT_BUILD} build` : ''}`,
+      };
+    }),
+  );
   protected readonly builds = computed(() =>
     BUILDS.map((build) => ({ build, result: result(this.info().id, build) })),
   );
