@@ -1,33 +1,31 @@
-import { afterNextRender, Component, computed, inject, signal } from '@angular/core';
-import { DecimalPipe } from '@angular/common';
-import { SoftNavLog, type SoftNavEntry } from './soft-nav-log';
+import { afterNextRender, Component, computed, ElementRef, inject, signal } from '@angular/core';
+import { createDrawer } from './soft-nav-draw';
+import { SoftNavLog } from './soft-nav-log';
 
 /**
- * A live list of the soft navigations Chrome has reported for this page, newest first. It only
- * renders when the PerformanceObserver fires, after Chrome has made up its mind, so it can never
- * be the paint that gets a navigation detected.
+ * Every navigation on this page, newest first, and what Chrome made of it: detected, missed or
+ * wrong, with the interaction, the URL change, the new content and Chrome's paint in time order.
+ *
+ * Only the frame is an Angular template. The rows, the counts and the empty state are drawn with
+ * plain DOM calls from SoftNavLog's timer (soft-nav-draw.ts, styled in ui.css), so the panel can
+ * never be the paint that gets a navigation detected, or share a render with the scenario.
  */
 @Component({
   selector: 'app-soft-nav-panel',
-  imports: [DecimalPipe],
-  // On phones the panel is a bottom sheet, collapsed to the latest entry until it's opened.
-  host: { '[class.expanded]': 'expanded()' },
+  // On phones the panel is a bottom sheet, collapsed to the latest row until it's opened.
+  host: { '[class.expanded]': 'expanded()', 'data-empty': '' },
   template: `
     <header class="head">
       <div>
-        <p class="kicker">Chrome reports</p>
+        <p class="kicker">Live</p>
         <h2 class="title">
           <span class="led title-led" [attr.data-state]="state()"></span>
           Soft navigations
-          @if (log.entries().length) {
-            <span class="count">{{ log.entries().length }}</span>
-          }
+          <span class="tally"></span>
         </h2>
       </div>
       <div class="actions">
-        @if (log.entries().length) {
-          <button type="button" class="clear" (click)="log.clear()">Clear</button>
-        }
+        <button type="button" class="clear" (click)="log.clear()">Clear</button>
         <button
           type="button"
           class="ui-sheet-toggle"
@@ -56,40 +54,20 @@ import { SoftNavLog, type SoftNavEntry } from './soft-nav-log';
         <p class="status" data-state="on">
           <span class="led" data-state="on"></span><span>Observing <code>soft-navigation</code></span>
         </p>
-        @if (rows().length === 0) {
-          <div class="empty">
-            <p>Nothing reported yet.</p>
-            <p>Use the scenario's controls. Each navigation Chrome credits to your click shows up here.</p>
-          </div>
-        }
-        <ol class="entries">
-          @for (row of rows(); track row.n) {
-            <li class="entry">
-              <div class="url">
-                <span class="n">{{ row.n }}</span>
-                <code><span class="base">{{ row.base }}</span>{{ row.rest }}</code>
-              </div>
-              <dl class="meta">
-                @if (row.type) {
-                  <div><dt>type</dt><dd>{{ row.type }}</dd></div>
-                }
-                @if (row.paint !== undefined) {
-                  <div><dt>to paint</dt><dd>{{ row.paint | number: '1.0-0' }} ms</dd></div>
-                }
-                <div><dt>at</dt><dd>{{ row.at | number: '1.0-0' }} ms</dd></div>
-                @if (row.interaction !== undefined) {
-                  <div><dt>interaction</dt><dd>{{ row.interaction }}</dd></div>
-                }
-              </dl>
-            </li>
-          }
-        </ol>
+        <div class="empty">
+          <p>Nothing yet.</p>
+          <p>
+            Use the scenario's controls. Every navigation shows up here once Chrome has had time to
+            report it: detected, missed or wrong.
+          </p>
+        </div>
+        <ol class="entries" aria-label="Navigations, newest first"></ol>
       }
     }
 
     <p class="foot">
-      From a <code>PerformanceObserver</code>. The panel renders after Chrome reports, so it can't
-      change what Chrome detects.
+      Drawn by a timer that was running before you clicked. Chrome can't link what such a timer
+      does to a click (scenario 5b), so the panel can't change what Chrome detects.
     </p>
   `,
   styles: `
@@ -124,13 +102,13 @@ import { SoftNavLog, type SoftNavEntry } from './soft-nav-log';
       font-weight: 600;
       color: var(--color-neutral-50);
     }
-    .count {
-      padding: 0 var(--space-2);
-      border-radius: var(--radius-full);
-      background: var(--color-success-500);
-      color: var(--color-neutral-950);
-      font-family: var(--font-mono);
-      font-size: 0.75rem;
+    .tally {
+      display: inline-flex;
+      gap: var(--space-2);
+    }
+    :host([data-empty]) .clear,
+    :host(:not([data-empty])) .empty {
+      display: none;
     }
     .actions {
       display: flex;
@@ -209,7 +187,7 @@ import { SoftNavLog, type SoftNavEntry } from './soft-nav-log';
 export class SoftNavPanel {
   protected readonly log = inject(SoftNavLog);
 
-  /** Phones only: whether the bottom sheet shows every entry, or just the latest. */
+  /** Phones only: whether the bottom sheet shows every row, or just the latest. */
   protected readonly expanded = signal(false);
 
   protected readonly state = computed(() => {
@@ -217,32 +195,8 @@ export class SoftNavPanel {
     return supported === null ? 'wait' : supported ? 'on' : 'off';
   });
 
-  /** Entries, newest first, with the URL split into the scenario's base and what changed. */
-  protected readonly rows = computed(() =>
-    this.log
-      .entries()
-      .map((entry, i) => toRow(entry, i + 1))
-      .reverse(),
-  );
-
   constructor() {
-    afterNextRender(() => this.log.start());
+    const host = inject<ElementRef<HTMLElement>>(ElementRef).nativeElement;
+    afterNextRender(() => this.log.start(createDrawer(host)));
   }
-}
-
-function toRow(entry: SoftNavEntry, n: number) {
-  const url = new URL(entry.name);
-  const full = url.pathname + url.search + url.hash;
-  const base = url.pathname.match(/^\/scenarios\/[^/]+/)?.[0] ?? '';
-  const raw = entry.raw;
-  const paintTime = raw['paintTime'];
-  return {
-    n,
-    base,
-    rest: full.slice(base.length) || '/',
-    at: entry.startTime,
-    type: typeof raw['navigationType'] === 'string' ? (raw['navigationType'] as string) : undefined,
-    paint: typeof paintTime === 'number' && paintTime > 0 ? paintTime - entry.startTime : undefined,
-    interaction: typeof raw['interactionId'] === 'number' ? (raw['interactionId'] as number) : undefined,
-  };
 }

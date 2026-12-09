@@ -126,7 +126,25 @@ You need Node 26 or later, and Google Chrome installed for the matrix. Soft navi
 | `node tools/results.mjs` | Turns the logs in `results/` into RESULTS.md |
 | `npm run e2e` | Runs every scenario on the build (`VARIANT=zone npm run e2e` for a variant) and fails if a result differs from `results/summary.json`, or if a step that should navigate doesn't meet the soft-navigation heuristic |
 
-`node tools/matrix.mjs polling` runs only the scenarios whose path contains `polling`; `HEADED=1` shows the browser. On any page of the app, the panel at the bottom right lists the soft navigations Chrome has reported.
+`node tools/matrix.mjs polling` runs only the scenarios whose path contains `polling`; `HEADED=1` shows the browser.
+
+### The soft navigations panel
+
+On every page of the app, the panel on the right (a sheet at the bottom on phones) lists each navigation as you make it, newest first, with what Chrome made of it:
+
+| | Verdict | Meaning |
+|---|---|---|
+| ✓ | Detected | Chrome reported it, with a paint from after the URL change. |
+| ✕ | Missed | The URL changed and new content rendered, but Chrome reported nothing. |
+| ! | Wrong | Chrome reported it with a paint from before the URL change, or credited an interaction other than the last one before the URL change. |
+| – | No paint | The URL changed and nothing new appeared on screen, so there was nothing to report. |
+
+Each row lists the chain in time order, timed from its first step: the interaction, the URL change, the new content on screen, and the paint Chrome counted. A miss shows up about a second after the page changes, once Chrome has had time to report.
+
+The panel records what `tools/runner.mjs` records for the matrix: trusted clicks and keys, same-document URL changes, new content in the scenario's page, and Chrome's `soft-navigation` entries. It can't change a result:
+
+- The recorders only read. They never write the DOM.
+- The rows are drawn with plain DOM calls from a timer that starts with the page, outside Angular's change detection. In Chrome 158, when a click changes the URL and the DOM is then written by a `setInterval` that was already running, or by a `PerformanceObserver` callback, no soft navigation is reported. Written by a timer the click started, it is. `e2e/panel.e2e.mjs` checks this in every build.
 
 ### E2E
 
@@ -147,11 +165,11 @@ Each scenario page links, under “About this scenario”, the docs and source i
 | `apps/web/src/app/scenarios/lib-*`| One folder per library or group (`lib-router`, `lib-timing`, `lib-native-observable`, …): `scenarios.ts`, `routes.ts`, `providers.ts`, `api.ts` and components |
 | `apps/web/src/variant.ts`         | The build variants: zone.js or zoneless, and app-wide router features                        |
 | `results/`, `RESULTS.md`          | Matrix logs per build, and the table generated from them                                      |
-| `apps/web/src/app/soft-nav`       | The `soft-navigation` observer and the panel that shows its entries                          |
+| `apps/web/src/app/soft-nav`       | The soft navigations panel: the recorder, the verdict per navigation (`soft-nav-rows.ts`) and the drawing |
 | `apps/web/src/server.ts`          | The Express server: `/api/slow`, `/api/status`, `/api/scenarios`, and each library's `api.ts`  |
 | `tools/runner.mjs`                | Drives a scenario in Chrome and judges each step: Chrome's verdict and the heuristic's conditions |
 | `tools/matrix.mjs`                | Prints the matrix log behind `npm run matrix`                                                 |
-| `e2e/`                            | The e2e suite behind `npm run e2e`: checks every step against `results/summary.json`          |
+| `e2e/`                            | The e2e suite behind `npm run e2e`: checks every step against `results/summary.json`, and the panel's rows |
 | `tools/results.mjs`               | Generates RESULTS.md from `results/*.txt`                                                     |
 | `libs/design-system`              | The PushBased design system: tokens, `.pb-*` component classes and the logo                   |
 

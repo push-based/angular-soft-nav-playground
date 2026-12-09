@@ -13,8 +13,8 @@ const ACCENTS = ['violet', 'red', 'navy', 'blue'] as const;
         <p class="route">route · <code>{{ page() }}</code></p>
         <h2 data-testid="page-title">Page {{ page().toUpperCase() }}</h2>
         <p class="text">
-          Rendered for <code>{{ page() }}</code>. If Chrome attributed this navigation to the click,
-          the panel shows an entry ending in <code>/{{ page() }}</code>.
+          Rendered for <code>{{ page() }}</code>. The soft navigations panel says whether Chrome
+          reported this navigation, and which interaction it credited.
         </p>
         @if (note(); as n) {
           <p class="note">{{ n }}</p>

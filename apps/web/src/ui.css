@@ -368,7 +368,50 @@ ul.results code {
   color: var(--color-text-muted);
 }
 
-/* ---------- Soft-nav inspector entries ---------- */
+/* ---------- Soft-nav inspector rows (drawn by soft-nav-draw.ts, outside Angular) ---------- */
+
+/* The verdict colors on the inspector's dark surface. */
+.ui-inspector [data-verdict] {
+  --v-fill: var(--color-neutral-500);
+  --v-ink: var(--color-neutral-950);
+  --v-soft: var(--color-neutral-800);
+  --v-text: var(--color-neutral-200);
+  --v-line: var(--color-neutral-700);
+}
+.ui-inspector [data-verdict='pass'] {
+  --v-fill: var(--color-success-400);
+  --v-soft: var(--color-success-950);
+  --v-text: var(--color-success-300);
+  --v-line: var(--color-success-900);
+}
+.ui-inspector [data-verdict='missed'] {
+  --v-fill: var(--color-error-400);
+  --v-soft: var(--color-error-950);
+  --v-text: var(--color-error-300);
+  --v-line: var(--color-error-900);
+}
+.ui-inspector [data-verdict='wrong'] {
+  --v-fill: var(--color-warning-400);
+  --v-soft: var(--color-warning-950);
+  --v-text: var(--color-warning-300);
+  --v-line: var(--color-warning-900);
+}
+
+/* Counts per verdict, next to the title. */
+.ui-inspector .tally > span {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1);
+  font-family: var(--font-mono);
+  font-size: 0.75rem;
+  font-weight: 500;
+  color: var(--v-text);
+}
+.ui-inspector .tally .ui-mark {
+  width: var(--space-4);
+  height: var(--space-4);
+  font-size: 0.625rem;
+}
 
 .ui-inspector .entries {
   flex: 1;
@@ -381,52 +424,109 @@ ul.results code {
   margin-bottom: var(--space-2);
   padding: var(--space-3);
   border: 1px solid var(--color-neutral-800);
-  border-left: 3px solid var(--color-success-400);
+  border-left: 3px solid var(--v-fill);
   border-radius: var(--radius-lg);
   background: var(--color-neutral-900);
   animation: ui-arrive 0.6s ease-out;
 }
-.ui-inspector .url {
+.ui-inspector .entry-head {
   display: flex;
+  flex-direction: column;
+  align-items: flex-start;
   gap: var(--space-2);
-  align-items: baseline;
 }
-.ui-inspector .url code {
+.ui-inspector .ui-verdict {
+  padding-block: var(--space-0-5);
+  font-size: 0.75rem;
+}
+.ui-inspector .url {
   font-size: 0.8125rem;
   word-break: break-all;
-  color: var(--color-success-300);
+  color: var(--color-neutral-50);
 }
 .ui-inspector .base {
   color: var(--color-neutral-500);
 }
-.ui-inspector .n {
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-  color: var(--color-neutral-500);
-}
-.ui-inspector .meta {
-  display: flex;
-  flex-wrap: wrap;
-  gap: var(--space-1) var(--space-3);
-  margin: var(--space-2) 0 0;
-  font-family: var(--font-mono);
-  font-size: 0.6875rem;
-}
-.ui-inspector .meta div {
-  display: flex;
+
+/* The chain: interaction, URL change, new content and Chrome's paint, in time order. */
+.ui-inspector .chain {
+  display: grid;
   gap: var(--space-1);
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+  font-size: 0.75rem;
+  line-height: 1rem;
 }
-.ui-inspector dt {
+.ui-inspector .chain li {
+  position: relative;
+  display: grid;
+  grid-template-columns: var(--space-3) minmax(0, 1fr) auto;
+  gap: var(--space-2);
+  align-items: baseline;
+  color: var(--color-neutral-300);
+}
+/* The rail between two steps: solid when Chrome linked them, dashed when it reported nothing. */
+.ui-inspector .chain li + li::before {
+  content: '';
+  position: absolute;
+  left: calc(var(--space-1-5) - 1px);
+  bottom: calc(100% - var(--space-0-5));
+  height: var(--space-2);
+  border-left: 2px solid var(--v-line);
+}
+.ui-inspector [data-verdict='missed'] .chain li + li::before,
+.ui-inspector [data-verdict='quiet'] .chain li + li::before {
+  border-left-style: dotted;
+}
+.ui-inspector .glyph {
+  text-align: center;
+  font-size: 0.625rem;
   color: var(--color-neutral-500);
 }
-.ui-inspector dd {
-  margin: 0;
-  color: var(--color-neutral-200);
+.ui-inspector [data-kind='url'] .glyph {
+  color: var(--color-primary-300);
+}
+.ui-inspector [data-kind='content'] .glyph {
+  color: var(--color-info-300);
+}
+.ui-inspector [data-kind='paint'] .glyph {
+  color: var(--color-success-300);
+}
+.ui-inspector .what {
+  overflow-wrap: anywhere;
+}
+.ui-inspector .what small {
+  margin-left: var(--space-1-5);
+  padding: 0 var(--space-1);
+  border-radius: var(--radius-sm);
+  background: var(--color-neutral-800);
+  color: var(--color-neutral-400);
+  font-family: var(--font-mono);
+  font-size: 0.625rem;
+}
+.ui-inspector .at {
+  font-family: var(--font-mono);
+  font-size: 0.6875rem;
+  color: var(--color-neutral-400);
+  white-space: nowrap;
+}
+/* The step that makes a row wrong. */
+.ui-inspector .chain [data-flagged] :is(.glyph, .what, .at) {
+  color: var(--color-warning-300);
+}
+.ui-inspector .why {
+  margin: var(--space-3) 0 0;
+  padding-top: var(--space-2);
+  border-top: 1px solid var(--color-neutral-800);
+  font-size: 0.75rem;
+  line-height: 1.125rem;
+  color: var(--color-neutral-400);
 }
 @keyframes ui-arrive {
   from {
     transform: translateY(calc(-1 * var(--space-2)));
-    background: var(--color-success-900);
+    background: var(--color-neutral-800);
     opacity: 0;
   }
 }
@@ -476,13 +576,17 @@ ul.results code {
   .ui-inspector .entries {
     padding: 0 var(--space-3) var(--space-3);
   }
-  /* Collapsed: the title and the latest entry's URL. */
-  .ui-inspector:not(.expanded) :is(.kicker, .empty, .foot, .meta, .entry ~ .entry) {
+  /* Collapsed: the title, and the latest row's verdict and URL. */
+  .ui-inspector:not(.expanded) :is(.kicker, .empty, .foot, .chain, .why, .entry ~ .entry) {
     display: none;
   }
   .ui-inspector:not(.expanded) .entry {
     margin: 0;
     padding: var(--space-2) var(--space-3);
+  }
+  .ui-inspector:not(.expanded) .entry-head {
+    flex-direction: row;
+    align-items: center;
   }
 }
 
