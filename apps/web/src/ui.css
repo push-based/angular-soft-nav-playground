@@ -82,9 +82,14 @@
   .ui-nav {
     position: fixed;
     top: var(--ui-header);
+    /* Pinned to the bottom of the screen: on phones 100vh is the viewport without the URL bar, so a
+       drawer that tall ends below the screen while the bar shows and its last items can't be reached. */
+    bottom: 0;
     left: 0;
     z-index: 15;
     width: var(--ui-nav);
+    height: auto;
+    overscroll-behavior: contain;
     box-shadow: var(--shadow-md);
     transform: translateX(-100%);
     visibility: hidden;
