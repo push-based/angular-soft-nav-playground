@@ -336,10 +336,16 @@ ul.results code {
 
 /* ---------- Stat tiles ---------- */
 
+/* Four tiles on one row; two rows of two on phones. */
 .ui-stats {
   display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(10rem, 1fr));
+  grid-template-columns: repeat(4, minmax(0, 1fr));
   gap: var(--space-4);
+}
+@media (max-width: 40rem) {
+  .ui-stats {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
 }
 .ui-stat {
   padding: var(--space-4) var(--space-5);

@@ -76,6 +76,171 @@ figcaption {
   color: var(--color-text-muted);
 }
 
+h3 {
+  margin: 0;
+  font-size: 0.9375rem;
+  line-height: 1.375rem;
+  font-weight: 600;
+  color: var(--color-text-heading);
+}
+
+/* A scenario's id as a link, with its result. */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1-5);
+}
+.scn {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-1-5);
+  padding: var(--space-0-5) var(--space-2) var(--space-0-5) var(--space-0-5);
+  border-radius: var(--radius-md);
+  background: var(--color-surface);
+  box-shadow: inset 0 0 0 1px var(--color-neutral-200);
+  color: var(--color-neutral-800);
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  text-decoration: none;
+}
+.scn:hover {
+  box-shadow: inset 0 0 0 1px var(--color-primary-400);
+  color: var(--color-primary-700);
+}
+.scn .ui-id {
+  min-width: 0;
+  color: inherit;
+}
+.scn--wide {
+  padding: var(--space-1) var(--space-3) var(--space-1) var(--space-1);
+}
+
+/* Tour */
+.tour ol {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(16rem, 1fr));
+  gap: var(--space-4);
+  margin: var(--space-4) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.tour li {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-start;
+  gap: var(--space-2);
+  padding: var(--space-5);
+}
+.tour li p {
+  flex: 1;
+  margin: 0;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  color: var(--color-text);
+}
+.stop {
+  display: inline-grid;
+  place-items: center;
+  width: var(--space-7);
+  height: var(--space-7);
+  border-radius: var(--radius-full);
+  background: var(--color-primary-50);
+  box-shadow: inset 0 0 0 1px var(--color-primary-200);
+  color: var(--color-primary-700);
+  font-family: var(--font-mono);
+  font-size: 0.8125rem;
+  font-weight: 600;
+}
+
+/* The rule */
+.rule-cols {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(18rem, 1fr));
+  gap: var(--space-4);
+  margin-top: var(--space-4);
+}
+.rule-cols > div {
+  padding: var(--space-5);
+  border-top: 3px solid var(--v-fill);
+}
+.rule h3 {
+  display: flex;
+  align-items: center;
+  gap: var(--space-2);
+}
+.rule ul {
+  margin: var(--space-3) 0 0;
+  padding: 0;
+  list-style: none;
+}
+.rule li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-1-5) var(--space-3);
+  padding: var(--space-2) 0;
+  border-top: 1px solid var(--color-neutral-100);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  color: var(--color-text);
+}
+.way-out {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-6);
+  margin-top: var(--space-4);
+  padding: var(--space-5);
+  border-left: 3px solid var(--color-primary-500);
+}
+.way-out > div {
+  flex: 1 1 24rem;
+}
+.way-out p {
+  margin: var(--space-1) 0 0;
+  font-size: 0.875rem;
+  line-height: 1.375rem;
+  color: var(--color-text);
+}
+
+/* One mark per scenario */
+.map {
+  display: grid;
+  gap: var(--space-2);
+  padding: var(--space-4) var(--space-5);
+}
+.map-note {
+  margin: 0 0 var(--space-1);
+  font-size: 0.8125rem;
+  color: var(--color-text-muted);
+}
+.map-row {
+  display: grid;
+  grid-template-columns: var(--space-36) minmax(0, 1fr);
+  gap: var(--space-3);
+  align-items: start;
+}
+.map-lib {
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
+  font-weight: 500;
+  color: var(--color-text);
+}
+.map-marks {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-1);
+}
+.map-marks a {
+  text-decoration: none;
+}
+.map-marks a:hover {
+  outline: 2px solid var(--color-primary-400);
+  outline-offset: 1px;
+}
+
 /* Results */
 .results {
   display: flex;
@@ -231,6 +396,10 @@ th.cell.this {
   }
   .flow .ui-verdict {
     margin-left: 0;
+  }
+  .map-row {
+    grid-template-columns: minmax(0, 1fr);
+    gap: var(--space-1);
   }
   .id-col {
     display: none;

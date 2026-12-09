@@ -33,25 +33,153 @@
   </figure>
 </section>
 
-<section class="ui-stats" [attr.aria-label]="'Results in the ' + build + ' build'">
-  @for (s of stats; track s.label) {
-    <div class="ui-stat ui-panel" [attr.data-verdict]="s.verdict">
-      <p class="ui-stat-label">
-        @if (s.verdict) {
-          <span class="ui-mark ui-mark--round" aria-hidden="true">{{ verdicts[s.verdict].icon }}</span>
+<section class="tour" aria-labelledby="tour-title">
+  <h2 id="tour-title">Take the tour</h2>
+  <p class="sub">
+    Six stops, about five minutes. Open a scenario, use its controls, and watch the soft navigations
+    panel: it shows each navigation as detected, missed or wrong.
+  </p>
+  <ol>
+    @for (step of tour; track step.title) {
+      <li class="ui-panel">
+        <span class="stop" aria-hidden="true">{{ $index + 1 }}</span>
+        <h3>{{ step.title }}</h3>
+        <p>{{ step.body }}</p>
+        <div class="chips">
+          @for (c of step.chips; track c.id) {
+            @if (c.href) {
+              <!-- This build's result differs: the link opens the build the step is about. -->
+              <a class="scn scn--wide" [href]="c.href" [title]="c.title">
+                <span class="ui-mark" [attr.data-verdict]="c.verdict" aria-hidden="true">{{ c.icon }}</span>
+                <span class="ui-id">{{ c.id }}</span>
+                <span>{{ c.what }}</span>
+              </a>
+            } @else {
+              <a class="scn scn--wide" [routerLink]="c.link" [title]="c.title">
+                <span class="ui-mark" [attr.data-verdict]="c.verdict" aria-hidden="true">{{ c.icon }}</span>
+                <span class="ui-id">{{ c.id }}</span>
+                <span>{{ c.what }}</span>
+              </a>
+            }
+          }
+        </div>
+      </li>
+    }
+  </ol>
+</section>
+
+<!-- A scenario's id, linked, with its result in this build. -->
+<ng-template #scn let-c>
+  <a class="scn" [routerLink]="c.link" [title]="c.title">
+    <span class="ui-mark" [class.ui-mark--empty]="!c.verdict" [attr.data-verdict]="c.verdict" aria-hidden="true">{{ c.icon }}</span>
+    <span class="ui-id">{{ c.id }}</span>
+  </a>
+</ng-template>
+
+<section class="rule" aria-labelledby="rule-title">
+  <h2 id="rule-title">What Chrome can follow</h2>
+  <p class="sub">
+    Chrome carries a click’s context into async work that is scheduled or awaited while the click’s
+    task runs. Measured in the default build{{ build === 'default' ? '.' : '; the marks show the ' + build + ' build.' }}
+  </p>
+  <div class="rule-cols">
+    <div class="ui-panel" data-verdict="pass">
+      <h3><span class="ui-mark ui-mark--round" aria-hidden="true">{{ verdicts.pass.icon }}</span>Keeps the click’s context</h3>
+      <ul>
+        @for (item of keeps; track item.label) {
+          <li>
+            <span class="what">{{ item.label }}</span>
+            <span class="chips">
+              @for (c of item.chips; track c.id) {
+                <ng-container [ngTemplateOutlet]="scn" [ngTemplateOutletContext]="{ $implicit: c }" />
+              }
+            </span>
+          </li>
         }
-        {{ s.label }}
-      </p>
-      <p class="ui-stat-value">{{ s.value }}</p>
-      <p class="ui-stat-note">{{ s.verdict ? build + ' build' : builds.length + ' builds each' }}</p>
+      </ul>
     </div>
-  }
+    <div class="ui-panel" data-verdict="missed">
+      <h3><span class="ui-mark ui-mark--round" aria-hidden="true">{{ verdicts.missed.icon }}</span>Loses it</h3>
+      <ul>
+        @for (item of loses; track item.label) {
+          <li>
+            <span class="what">{{ item.label }}</span>
+            <span class="chips">
+              @for (c of item.chips; track c.id) {
+                <ng-container [ngTemplateOutlet]="scn" [ngTemplateOutletContext]="{ $implicit: c }" />
+              }
+            </span>
+          </li>
+        }
+      </ul>
+    </div>
+  </div>
+  <div class="way-out ui-panel">
+    <div>
+      <h3>The way out: await it in the click handler</h3>
+      <p>
+        Create a promise in the click handler and <code>await</code> it there. The code after the
+        <code>await</code> keeps the click’s context, even when a timer, a Worker or IndexedDB
+        resolves the promise. Under zone.js this only still holds for Web Locks.
+      </p>
+    </div>
+    <span class="chips">
+      @for (c of awaited; track c.id) {
+        <ng-container [ngTemplateOutlet]="scn" [ngTemplateOutletContext]="{ $implicit: c }" />
+      }
+    </span>
+  </div>
 </section>
 
 <section class="results">
+  <div>
+    <h2>Results by scenario</h2>
+    <p class="sub">{{ chrome }}, {{ builds.length }} builds. The numbers and the map are for the {{ build }} build.</p>
+  </div>
+
+  <section class="ui-stats" [attr.aria-label]="'Results in the ' + build + ' build'">
+    @for (s of stats; track s.label) {
+      <div class="ui-stat ui-panel" [attr.data-verdict]="s.verdict">
+        <p class="ui-stat-label">
+          @if (s.verdict) {
+            <span class="ui-mark ui-mark--round" aria-hidden="true">{{ verdicts[s.verdict].icon }}</span>
+          }
+          {{ s.label }}
+        </p>
+        <p class="ui-stat-value">{{ s.value }}</p>
+        <p class="ui-stat-note">{{ s.verdict ? build + ' build' : builds.length + ' builds each' }}</p>
+      </div>
+    }
+  </section>
+
+  <div class="map ui-panel">
+    <p class="map-note">
+      Every scenario in the {{ build }} build, one mark each. Hover a mark for its name; click it to
+      open the scenario.
+    </p>
+    @for (g of map; track g.library) {
+      <div class="map-row">
+        <span class="map-lib">{{ g.library }}</span>
+        <span class="map-marks">
+          @for (c of g.chips; track c.id) {
+            <a
+              class="ui-mark"
+              [class.ui-mark--empty]="!c.verdict"
+              [attr.data-verdict]="c.verdict"
+              [routerLink]="c.link"
+              [title]="c.id + ' · ' + c.title"
+              [attr.aria-label]="c.id + ', ' + c.title"
+              >{{ c.icon }}</a
+            >
+          }
+        </span>
+      </div>
+    }
+  </div>
+
   <header class="results-head">
     <div>
-      <h2>Results by scenario</h2>
+      <h3>Every build, side by side</h3>
       <p class="sub">The last matrix run, one column per build. Click a scenario to try it.</p>
     </div>
     <div class="ui-toggle" role="group" aria-label="Which scenarios to show">
